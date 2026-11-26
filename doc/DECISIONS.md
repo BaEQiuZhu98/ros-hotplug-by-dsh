@@ -68,9 +68,9 @@
 
 ## 已定死的参数
 
-### D11 wheel_separation = 0.4
+### D11 wheel_separation = 0.8
 
-- 决定：`wheel_separation = 0.4`，等于 `base_size_width`。
+- 决定：`wheel_separation = 0.8`，等于 `base_size_width`。
 - 理由：写错会导致 odom 转弯角速度/里程计漂移。
 
 ### D12 双臂关节顺序
@@ -127,3 +127,9 @@
 - 背景：diff_drive_controller 订阅硬编码 `~/cmd_vel`（=/diff_drive_controller/cmd_vel，TwistStamped）；nav2 controller_server 发布 `/cmd_vel`（TwistStamped，`enable_stamped_cmd_vel` 默认 true）。
 - 决定：两边类型已一致，只需 remap 话题名；2.4 接入 nav2 时给 `controller_server` 节点加 `("cmd_vel", "/diff_drive_controller/cmd_vel")`。
 - 后果：2.1 已确认现状，2.4 落地 remap。
+
+### D22 slam_toolbox 建图参数
+
+- 背景：2.3 建图，slam_toolbox 的地图更新触发阈值决定更新频率与计算量，影响地图平滑度。
+- 决定：`minimum_travel_distance: 0.1`（移动 0.1m 触发一次地图更新）、`minimum_travel_heading: 0.1`（转 0.1rad 触发一次）。
+- 后果：小步移动也能及时更新地图，地图更平滑；代价是更新更频繁、计算量略增。

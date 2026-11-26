@@ -65,6 +65,14 @@ def generate_launch_description():
         }.items()
     )
 
+    run_slam_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(launch_dir, 'slam.launch.py')),
+        launch_arguments={
+            'use_sim_time': LaunchConfiguration('use_sim_time'),
+            'debug_enable': LaunchConfiguration('debug_enable'),
+        }.items()
+    )
+
     return LaunchDescription([
         declare_debug_enable_cmd,
         declare_use_sim_time_cmd,
@@ -73,4 +81,5 @@ def generate_launch_description():
         run_rviz_cmd,
         declare_run_gazebo_cmd,
         run_gazebo_cmd,
+        run_slam_cmd,
     ])

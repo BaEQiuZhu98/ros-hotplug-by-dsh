@@ -74,12 +74,12 @@
     <xacro:property name="wall_1_size_width" value="6" />
     <xacro:property name="wall_2_size_length" value="6" />
     <xacro:property name="wall_2_size_width" value="0.1" />
-    <xacro:property name="wall_size_height" value="1" />
+    <xacro:property name="wall_size_height" value="1.5" />
     <xacro:property name="wall_mass" value="10" />
 
     <xacro:property name="obstacle_size_length" value="0.1" />
     <xacro:property name="obstacle_size_width" value="4" />
-    <xacro:property name="obstacle_size_height" value="1" />
+    <xacro:property name="obstacle_size_height" value="1.5" />
     <xacro:property name="obstacle_mass" value="10" />
 
     <xacro:property name="table_size_length" value="0.2" />
