@@ -44,8 +44,8 @@
                 <geometry>
                     <box size="${gripper_size_length} ${gripper_size_width} ${gripper_size_height}" />
                 </geometry>
-                <material name="grey">
-                    <color rgba="${color_titanium_grey}" />
+                <material name="blue">
+                    <color rgba="${color_dusty_blue}" />
                 </material>
             </visual>
             <collision>
@@ -65,7 +65,7 @@
             </inertial>
         </link>
         <gazebo reference="${gripper_name}_link">
-            <material>Gazebo/Grey</material>
+            <material>Gazebo/Blue</material>
             <mu1>1</mu1>
             <mu2>1</mu2>
         </gazebo>

@@ -17,6 +17,11 @@
     <xacro:property name="torso_size_height" value="0.8" />
     <xacro:property name="torso_mass" value="6" />
 
+    <xacro:property name="laser_base_size_length" value="0.05" />
+    <xacro:property name="laser_base_size_width" value="0.1" />
+    <xacro:property name="laser_base_size_height" value="0.1" />
+    <xacro:property name="laser_base_mass" value="0.01" />
+
     <xacro:property name="head_size_length" value="0.2" />
     <xacro:property name="head_size_width" value="0.2" />
     <xacro:property name="head_size_height" value="0.1" />
@@ -41,7 +46,7 @@
         base_mass="${base_mass}"
         above_ground="${base_size_height/2 + wheel_radius}" />
 
-    <!-- 躯干 -->
+    <!-- 躯干 + 激光雷达 -->
     <xacro:box
         prefix="torso"
         box_size_length="${torso_size_length}"
@@ -50,8 +55,21 @@
         box_mass="${torso_mass}"
         joint_parent="base_link"
         joint_origin_xyz="0 0 ${base_size_height/2 + torso_size_height/2}" />
+    <xacro:box
+        prefix="laser_base"
+        box_size_length="${laser_base_size_length}"
+        box_size_width="${laser_base_size_width}"
+        box_size_height="${laser_base_size_height}"
+        box_mass="${laser_base_mass}"
+        joint_parent="torso_link"
+        joint_origin_xyz="${torso_size_length/2 + laser_base_size_length/2} 0 ${-base_size_height - wheel_radius - torso_size_height/2 + 0.3}" /> <!-- 离地0.3 -->
+    <xacro:gpu_lidar
+        prefix="torso"
+        gazebo_ref="laser_base_link"
+        pose="0 0 0 0 0 0"
+        gz_frame_id="laser_base_link" />
 
-    <!-- 头部 + 激光雷达 + RGB-D相机 -->
+    <!-- 头部 + RGB-D相机 -->
     <xacro:box
         prefix="head"
         box_size_length="${head_size_length}"
@@ -60,11 +78,6 @@
         box_mass="${head_mass}"
         joint_parent="torso_link"
         joint_origin_xyz="0 0 ${torso_size_height/2 + head_size_height/2}" />
-    <xacro:gpu_lidar
-        prefix="head"
-        gazebo_ref="head_link"
-        pose="0 0 ${head_size_height/2} 0 0 0"
-        gz_frame_id="head_link" />
     <xacro:rgbd_camera
         prefix="head"
         gazebo_ref="head_link"

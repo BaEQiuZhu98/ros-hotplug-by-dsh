@@ -70,26 +70,92 @@
       </link>
     </model>
 
-    <xacro:property name="table_size_length" value="0.2"/>
-    <xacro:property name="table_size_width" value="0.4"/>
-    <xacro:property name="table_size_height" value="0.4"/>
-    <xacro:property name="table_mass" value="10"/>
-  
-    <xacro:property name="cube_size" value="0.05"/>
-    <xacro:property name="cube_mass" value="0.01"/>
+    <xacro:property name="wall_1_size_length" value="0.1" />
+    <xacro:property name="wall_1_size_width" value="6" />
+    <xacro:property name="wall_2_size_length" value="6" />
+    <xacro:property name="wall_2_size_width" value="0.1" />
+    <xacro:property name="wall_size_height" value="1" />
+    <xacro:property name="wall_mass" value="10" />
 
-    <xacro:table
-      table_size_length="${table_size_length}"
-      table_size_width="${table_size_width}"
-      table_size_height="${table_size_height}"
-      table_mass="${table_mass}"
-      table_pose="5 5 ${table_size_height / 2} 0 0 0"
+    <xacro:property name="obstacle_size_length" value="0.1" />
+    <xacro:property name="obstacle_size_width" value="4" />
+    <xacro:property name="obstacle_size_height" value="1" />
+    <xacro:property name="obstacle_mass" value="10" />
+
+    <xacro:property name="table_size_length" value="0.2" />
+    <xacro:property name="table_size_width" value="1" />
+    <xacro:property name="table_size_height" value="0.4" />
+    <xacro:property name="table_mass" value="10" />
+
+    <xacro:property name="cube_size" value="0.05" />
+    <xacro:property name="cube_mass" value="0.01" />
+
+    <!-- 四面墙 -->
+    <xacro:box_static
+      prefix="wall_front"
+      box_size_length="${wall_1_size_length}"
+      box_size_width="${wall_1_size_width}"
+      box_size_height="${wall_size_height}"
+      box_mass="${wall_mass}"
+      box_pose="${wall_1_size_width*3/4} 0 ${wall_size_height/2} 0 0 0"
+      mat_color="grey_light"
+    />
+    <xacro:box_static
+      prefix="wall_back"
+      box_size_length="${wall_1_size_length}"
+      box_size_width="${wall_1_size_width}"
+      box_size_height="${wall_size_height}"
+      box_mass="${wall_mass}"
+      box_pose="-${wall_1_size_width/4} 0 ${wall_size_height/2} 0 0 0"
+      mat_color="grey_light"
+    />
+    <xacro:box_static
+      prefix="wall_left"
+      box_size_length="${wall_2_size_length}"
+      box_size_width="${wall_2_size_width}"
+      box_size_height="${wall_size_height}"
+      box_mass="${wall_mass}"
+      box_pose="${wall_1_size_width/4} ${wall_2_size_length/2} ${wall_size_height/2} 0 0 0"
+      mat_color="grey_light"
+    />
+    <xacro:box_static
+      prefix="wall_right"
+      box_size_length="${wall_2_size_length}"
+      box_size_width="${wall_2_size_width}"
+      box_size_height="${wall_size_height}"
+      box_mass="${wall_mass}"
+      box_pose="${wall_1_size_width/4} -${wall_2_size_length/2} ${wall_size_height/2} 0 0 0"
+      mat_color="grey_light"
     />
 
+    <!-- 障碍墙 -->
+    <xacro:box_static
+      prefix="obstacle"
+      box_size_length="${obstacle_size_length}"
+      box_size_width="${obstacle_size_width}"
+      box_size_height="${obstacle_size_height}"
+      box_mass="${obstacle_mass}"
+      box_pose="${wall_1_size_width/4} ${wall_1_size_width/2 - obstacle_size_width/2} ${obstacle_size_height/2} 0 0 0"
+      mat_color="yellow_warning"
+    />
+
+    <!-- 墙角桌子 + 桌子上小方块 -->
+    <xacro:property name="table_pose_x" value="${wall_1_size_width*3/4 - wall_1_size_length/2 - table_size_length/2}" />
+    <xacro:property name="table_pose_y" value="${wall_1_size_width/2 - wall_1_size_length/2 - table_size_width/2}" />
+    <xacro:box_static
+      prefix="table"
+      box_size_length="${table_size_length}"
+      box_size_width="${table_size_width}"
+      box_size_height="${table_size_height}"
+      box_mass="${table_mass}"
+      box_pose="${table_pose_x} ${table_pose_y} ${table_size_height/2} 0 0 0"
+      mat_color="blue_dusty"
+    />
     <xacro:cube
       cube_size="${cube_size}"
       cube_mass="${cube_mass}"
-      cube_pose="5 5 ${table_size_height + cube_size / 2} 0 0 0"
+      cube_pose="${table_pose_x} ${table_pose_y} ${table_size_height + cube_size/2} 0 0 0"
+      mat_color="red_alert"
     />
 
   </world>

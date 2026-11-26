@@ -1,5 +1,70 @@
 <?xml version="1.0"?>
 <robot name="BiAdaptRobot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:property name="PALETTE"
+        value="${dict(
+      white_ivory='0.93 0.92 0.89 1',
+      grey_light='0.85 0.85 0.85 1',
+      grey_mid='0.55 0.55 0.57 1',
+      grey_dark='0.22 0.22 0.24 1',
+      black_near='0.10 0.10 0.11 1',
+
+      wood_light='0.72 0.60 0.45 1',
+      wood_mid='0.55 0.45 0.35 1',
+      wood_dark='0.42 0.30 0.20 1',
+      wood_walnut='0.35 0.24 0.16 1',
+
+      red_alert='0.85 0.15 0.15 1',
+      orange_industrial='0.95 0.45 0.10 1',
+      yellow_warning='0.95 0.78 0.15 1',
+      green_forest='0.15 0.40 0.25 1',
+      blue_tech='0.10 0.35 0.65 1',
+      blue_dusty='0.45 0.55 0.65 1',
+      magenta_neon='0.85 0.10 0.55 1',
+
+      steel_brushed='0.60 0.62 0.65 1',
+      aluminum='0.75 0.76 0.78 1',
+      gold='0.85 0.68 0.30 1',
+
+      glass_clear='0.60 0.75 0.85 0.35',
+      acrylic_white='0.85 0.90 0.95 0.50'
+  )}" />
+
+    <!-- ========== 基础色 ========== -->
+    <xacro:macro name="mat_color" params="name">
+        <material>
+            <ambient>${PALETTE[name]}</ambient>
+            <diffuse>${PALETTE[name]}</diffuse>
+        </material>
+    </xacro:macro>
+
+    <!-- ========== 金属质感：加高光 ========== -->
+    <xacro:macro name="mat_metal" params="name gloss:=0.6">
+        <material>
+            <ambient>${PALETTE[name]}</ambient>
+            <diffuse>${PALETTE[name]}</diffuse>
+            <specular>0.50 0.50 0.50 1</specular>
+            <shininess>${gloss}</shininess>
+        </material>
+    </xacro:macro>
+
+    <!-- ========== 透明件：alpha 已写在调色板里 ========== -->
+    <xacro:macro name="mat_glass" params="name">
+        <material>
+            <ambient>${PALETTE[name]}</ambient>
+            <diffuse>${PALETTE[name]}</diffuse>
+        </material>
+    </xacro:macro>
+
+    <!-- ========== 发光件：颜色不受光照影响 ========== -->
+    <xacro:macro name="mat_emissive" params="name">
+        <material>
+            <ambient>${PALETTE[name]}</ambient>
+            <diffuse>${PALETTE[name]}</diffuse>
+            <emissive>${PALETTE[name]}</emissive>
+        </material>
+    </xacro:macro>
+
     <xacro:property name="PI" value="3.141592653589793" />
 
     <xacro:macro name="box_inertia" params="x y z m">
@@ -14,7 +79,7 @@
     </xacro:macro>
 
     <xacro:macro name="box"
-        params="prefix box_size_length box_size_width box_size_height box_mass box_pose">
+        params="prefix box_size_length box_size_width box_size_height box_mass box_pose mat_color">
         <pose>${box_pose}</pose>
         <link name="${prefix}_link">
             <visual name="${prefix}_box_visual">
@@ -23,10 +88,7 @@
                         <size>${box_size_length} ${box_size_width} ${box_size_height}</size>
                     </box>
                 </geometry>
-                <material>
-                    <ambient>0.55 0.45 0.35 1</ambient>
-                    <diffuse>0.55 0.45 0.35 1</diffuse>
-                </material>
+                <xacro:mat_color name="${mat_color}"/>
             </visual>
             <collision name="${prefix}_box_collision">
                 <geometry>
