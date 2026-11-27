@@ -17,6 +17,9 @@ def generate_launch_description():
         'debug_enable', default_value='False',
     )
 
+    declare_use_sim_time_cmd = DeclareLaunchArgument(
+        'use_sim_time', default_value='True',
+    )
     pkg_biadapt_desc = get_package_share_directory('biadapt_description')
     xacro_path = os.path.join(pkg_biadapt_desc, 'urdf', 'BiAdaptRobot.xacro')
     params = {
@@ -26,9 +29,6 @@ def generate_launch_description():
         ),
         'use_sim_time': ParameterValue(LaunchConfiguration('use_sim_time'), value_type=bool),
     }
-    declare_use_sim_time_cmd = DeclareLaunchArgument(
-        'use_sim_time', default_value='True',
-    )
 
     node_robot_state_publisher = Node(
         package='robot_state_publisher',
@@ -65,8 +65,26 @@ def generate_launch_description():
         }.items()
     )
 
+    declare_run_slam_cmd = DeclareLaunchArgument(
+        'run_slam', default_value='False',
+    )
+    run_slam = LaunchConfiguration('run_slam')
     run_slam_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(launch_dir, 'slam.launch.py')),
+        condition=IfCondition(run_slam),
+        launch_arguments={
+            'use_sim_time': LaunchConfiguration('use_sim_time'),
+            'debug_enable': LaunchConfiguration('debug_enable'),
+        }.items()
+    )
+
+    declare_run_nav2_cmd = DeclareLaunchArgument(
+        'run_nav2', default_value='True',
+    )
+    run_nav2 = LaunchConfiguration('run_nav2')
+    run_nav2_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(launch_dir, 'nav2.launch.py')),
+        condition=IfCondition(run_nav2),
         launch_arguments={
             'use_sim_time': LaunchConfiguration('use_sim_time'),
             'debug_enable': LaunchConfiguration('debug_enable'),
@@ -81,5 +99,8 @@ def generate_launch_description():
         run_rviz_cmd,
         declare_run_gazebo_cmd,
         run_gazebo_cmd,
+        declare_run_slam_cmd,
         run_slam_cmd,
+        declare_run_nav2_cmd,
+        run_nav2_cmd,
     ])

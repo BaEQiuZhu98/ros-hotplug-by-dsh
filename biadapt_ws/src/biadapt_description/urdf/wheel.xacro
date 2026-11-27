@@ -139,4 +139,11 @@
             </plugin>
         </gazebo>
     </xacro:macro>
+
+    <xacro:macro name="caster_wheel_joint_control" params="prefix">
+        <joint name="${prefix}_caster_joint">
+            <state_interface name="position" />
+            <state_interface name="velocity" />
+        </joint>
+    </xacro:macro>
 </robot>

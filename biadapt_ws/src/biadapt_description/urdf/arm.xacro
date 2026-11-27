@@ -23,7 +23,15 @@
     </xacro:macro>
 
     <xacro:macro name="arm_joint_control" params="prefix">
-        <xacro:ur_joint_control_description tf_prefix="${prefix}_" />
+        <xacro:ur_joint_control_description
+            tf_prefix="${prefix}_"
+            initial_positions="${dict(
+                shoulder_pan_joint=0.0,
+                shoulder_lift_joint=0,
+                elbow_joint=0.0,
+                wrist_1_joint=0,
+                wrist_2_joint=0.0,
+                wrist_3_joint=0.0)}" />
     </xacro:macro>
 
     <xacro:property name="gripper_base_size_length" value="0.04" />
