@@ -24,7 +24,7 @@ def generate_launch_description():
     node_rviz = Node(
         package='rviz2',
         executable='rviz2',
-        # arguments=['-d', os.path.join(pkg_biadapt_desc, 'launch', 'map.rviz')],
+        arguments=['-d', os.path.join(pkg_biadapt_desc, 'launch', 'map.rviz')],
         parameters=[{
             'use_sim_time': LaunchConfiguration('use_sim_time'),
         }]

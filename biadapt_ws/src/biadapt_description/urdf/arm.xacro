@@ -5,9 +5,6 @@
     <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro" />
     <xacro:include filename="$(find ur_description)/urdf/inc/ur_joint_control.xacro" />
 
-    <xacro:arg name="initial_positions_file"
-        default="$(find ur_description)/config/initial_positions.yaml" />
-
     <xacro:macro name="arm" params="prefix parent ur_type *origin">
         <xacro:ur_robot
             name="${prefix}_arm"
