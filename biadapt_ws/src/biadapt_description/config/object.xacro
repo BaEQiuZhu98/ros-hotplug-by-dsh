@@ -3,7 +3,7 @@
     <xacro:include filename="$(find biadapt_description)/config/base.xacro" />
 
     <xacro:macro name="box_static"
-        params="prefix box_size_length box_size_width box_size_height box_mass box_pose mat_color">
+        params="prefix box_size_length box_size_width box_size_height box_mass box_pose mat_type mat_value">
         <model name="${prefix}">
             <static>true</static>
             <xacro:box
@@ -13,11 +13,12 @@
                 box_size_height="${box_size_height}"
                 box_mass="${box_mass}"
                 box_pose="${box_pose}"
-                mat_color="${mat_color}" />
+                mat_type="${mat_type}"
+                mat_value="${mat_value}" />
         </model>
     </xacro:macro>
 
-    <xacro:macro name="cube" params="cube_size cube_mass cube_pose mat_color">
+    <xacro:macro name="cube" params="cube_size cube_mass cube_pose mat_type mat_value">
         <model name="cube">
             <xacro:box
                 prefix="cube"
@@ -26,7 +27,8 @@
                 box_size_height="${cube_size}"
                 box_mass="${cube_mass}"
                 box_pose="${cube_pose}"
-                mat_color="${mat_color}" />
+                mat_type="${mat_type}"
+                mat_value="${mat_value}" />
         </model>
     </xacro:macro>
 </sdf>

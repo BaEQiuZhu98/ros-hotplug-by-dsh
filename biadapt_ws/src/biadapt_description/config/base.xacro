@@ -31,37 +31,25 @@
   )}" />
 
     <!-- ========== 基础色 ========== -->
-    <xacro:macro name="mat_color" params="name">
+    <xacro:macro name="mat_color" params="color">
         <material>
-            <ambient>${PALETTE[name]}</ambient>
-            <diffuse>${PALETTE[name]}</diffuse>
+            <ambient>${PALETTE[color]}</ambient>
+            <diffuse>${PALETTE[color]}</diffuse>
         </material>
     </xacro:macro>
 
-    <!-- ========== 金属质感：加高光 ========== -->
-    <xacro:macro name="mat_metal" params="name gloss:=0.6">
+    <xacro:macro name="mat_picture" params="picture">
         <material>
-            <ambient>${PALETTE[name]}</ambient>
-            <diffuse>${PALETTE[name]}</diffuse>
-            <specular>0.50 0.50 0.50 1</specular>
-            <shininess>${gloss}</shininess>
-        </material>
-    </xacro:macro>
-
-    <!-- ========== 透明件：alpha 已写在调色板里 ========== -->
-    <xacro:macro name="mat_glass" params="name">
-        <material>
-            <ambient>${PALETTE[name]}</ambient>
-            <diffuse>${PALETTE[name]}</diffuse>
-        </material>
-    </xacro:macro>
-
-    <!-- ========== 发光件：颜色不受光照影响 ========== -->
-    <xacro:macro name="mat_emissive" params="name">
-        <material>
-            <ambient>${PALETTE[name]}</ambient>
-            <diffuse>${PALETTE[name]}</diffuse>
-            <emissive>${PALETTE[name]}</emissive>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>1 1 1 1</specular>
+            <pbr>
+                <metal>
+                    <metalness>0</metalness>
+                    <roughness>0.8</roughness>
+                    <albedo_map>$(find biadapt_description)/model/${picture}</albedo_map>
+                </metal>
+            </pbr>
         </material>
     </xacro:macro>
 
@@ -79,7 +67,7 @@
     </xacro:macro>
 
     <xacro:macro name="box"
-        params="prefix box_size_length box_size_width box_size_height box_mass box_pose mat_color">
+        params="prefix box_size_length box_size_width box_size_height box_mass box_pose mat_type mat_value">
         <pose>${box_pose}</pose>
         <link name="${prefix}_link">
             <visual name="${prefix}_box_visual">
@@ -88,7 +76,12 @@
                         <size>${box_size_length} ${box_size_width} ${box_size_height}</size>
                     </box>
                 </geometry>
-                <xacro:mat_color name="${mat_color}"/>
+                <xacro:if value="${mat_type == 'picture'}">
+                    <xacro:mat_picture picture="${mat_value}" />
+                </xacro:if>
+                <xacro:if value="${mat_type == 'color'}">
+                    <xacro:mat_color color="${mat_value}"/>
+                </xacro:if>
             </visual>
             <collision name="${prefix}_box_collision">
                 <geometry>

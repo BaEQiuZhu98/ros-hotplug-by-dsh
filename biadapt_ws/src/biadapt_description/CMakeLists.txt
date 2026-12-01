@@ -15,6 +15,7 @@ install(DIRECTORY
   config
   launch
   maps
+  model
   urdf
   DESTINATION share/${PROJECT_NAME}/
 )

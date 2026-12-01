@@ -69,10 +69,12 @@
         </visual>
       </link>
     </model>
+    
+    <xacro:property name="world_size" value="6" />
 
     <xacro:property name="wall_1_size_length" value="0.1" />
-    <xacro:property name="wall_1_size_width" value="6" />
-    <xacro:property name="wall_2_size_length" value="6" />
+    <xacro:property name="wall_1_size_width" value="${world_size}" />
+    <xacro:property name="wall_2_size_length" value="${world_size}" />
     <xacro:property name="wall_2_size_width" value="0.1" />
     <xacro:property name="wall_size_height" value="1.5" />
     <xacro:property name="wall_mass" value="10" />
@@ -98,7 +100,8 @@
       box_size_height="${wall_size_height}"
       box_mass="${wall_mass}"
       box_pose="${wall_1_size_width*3/4} 0 ${wall_size_height/2} 0 0 0"
-      mat_color="grey_light"
+      mat_type="picture"
+      mat_value="wood.jpg"
     />
     <xacro:box_static
       prefix="wall_back"
@@ -107,7 +110,8 @@
       box_size_height="${wall_size_height}"
       box_mass="${wall_mass}"
       box_pose="-${wall_1_size_width/4} 0 ${wall_size_height/2} 0 0 0"
-      mat_color="grey_light"
+      mat_type="picture"
+      mat_value="wood.jpg"
     />
     <xacro:box_static
       prefix="wall_left"
@@ -116,7 +120,8 @@
       box_size_height="${wall_size_height}"
       box_mass="${wall_mass}"
       box_pose="${wall_1_size_width/4} ${wall_2_size_length/2} ${wall_size_height/2} 0 0 0"
-      mat_color="grey_light"
+      mat_type="picture"
+      mat_value="wood.jpg"
     />
     <xacro:box_static
       prefix="wall_right"
@@ -125,7 +130,8 @@
       box_size_height="${wall_size_height}"
       box_mass="${wall_mass}"
       box_pose="${wall_1_size_width/4} -${wall_2_size_length/2} ${wall_size_height/2} 0 0 0"
-      mat_color="grey_light"
+      mat_type="picture"
+      mat_value="wood.jpg"
     />
 
     <!-- 障碍墙 -->
@@ -136,7 +142,8 @@
       box_size_height="${obstacle_size_height}"
       box_mass="${obstacle_mass}"
       box_pose="${wall_1_size_width/4} ${wall_1_size_width/2 - obstacle_size_width/2} ${obstacle_size_height/2} 0 0 0"
-      mat_color="yellow_warning"
+      mat_type="picture"
+      mat_value="granite.jpg"
     />
 
     <!-- 墙角桌子 + 桌子上小方块 -->
@@ -149,13 +156,15 @@
       box_size_height="${table_size_height}"
       box_mass="${table_mass}"
       box_pose="${table_pose_x} ${table_pose_y} ${table_size_height/2} 0 0 0"
-      mat_color="blue_dusty"
+      mat_type="color"
+      mat_value="blue_dusty"
     />
     <xacro:cube
       cube_size="${cube_size}"
       cube_mass="${cube_mass}"
       cube_pose="${table_pose_x} ${table_pose_y} ${table_size_height + cube_size/2} 0 0 0"
-      mat_color="red_alert"
+      mat_type="color"
+      mat_value="red_alert"
     />
 
   </world>
