@@ -140,3 +140,10 @@
 - 备选项：保留带载（原计划）；去掉带载，只做空载托盘夹持 + 搬移。
 - 决定：去掉带载。阶段 3 验收改为「双臂抬起托盘移动到目标位，托盘不掉，接触夹持可复现」。
 - 后果：阶段 3 任务链由「空载夹持 → 带载抬起 → 带载搬移」简化为「空载夹持 → 空载搬移」；阶段 5 单手边缘抓取力矩减小，R8 风险下降。PLAN.md 阶段 3 目标与验收文字、RISKS.md 约束 4 同步修改。
+
+### D24 夹爪控制从 position 改 effort 力控
+
+- 背景：gz_ros2_control 1.2.20（Gazebo Harmonic）的 position 接口对 prismatic joint 不可靠：竖直姿态下手指受重力垂落到 limit（issue #192），goal 接近 limit 时失控跑到对侧 limit（issue #165），实测出现偶发 ABORT。position 控制律为 `velocity = position_proportional_gain × error × update_rate`，本质是速度逼近，在重力与 limit 边界无法稳定保持位置。
+- 备选项：position 接口（调大 velocity limit / 调 position_proportional_gain 缓解）；effort 力控（forward_command_controller）。
+- 决定：改用 effort 力控。4 个 finger joint 独立 prismatic（无 mimic），各配 `forward_command_controller/ForwardCommandController`（`interface_name: effort`），开合由 topic 发 effort 驱动。
+- 后果：夹爪从 action 接口改为 topic 接口（`Float64MultiArray`）；effort 开环无精确位置控制，只能「张到 limit」或「合到接触力平衡」；重力由 effort 顶住（实测 5.0 / -5.0 可顶回）。TASKS.md 3.2 与 `doc/tasks/3.2.md` 同步修改。

@@ -15,7 +15,16 @@ controller_manager:
       type: joint_trajectory_controller/JointTrajectoryController
     
     left_gripper_finger_l_controller:
-      type: parallel_gripper_action_controller/GripperActionController
+      type: forward_command_controller/ForwardCommandController
+    
+    left_gripper_finger_r_controller:
+      type: forward_command_controller/ForwardCommandController
+
+    right_gripper_finger_l_controller:
+      type: forward_command_controller/ForwardCommandController
+    
+    right_gripper_finger_r_controller:
+      type: forward_command_controller/ForwardCommandController
 
 diff_drive_controller:
   ros__parameters:
@@ -45,5 +54,24 @@ left_arm_controller:
 
 left_gripper_finger_l_controller:
   ros__parameters:
-    joint: left_gripper_finger_l_joint
-    state_interfaces: ["position", "velocity"]
+    joints:
+      - left_gripper_finger_l_joint
+    interface_name: effort
+
+left_gripper_finger_r_controller:
+  ros__parameters:
+    joints:
+      - left_gripper_finger_r_joint
+    interface_name: effort
+
+right_gripper_finger_l_controller:
+  ros__parameters:
+    joints:
+      - right_gripper_finger_l_joint
+    interface_name: effort
+
+right_gripper_finger_r_controller:
+  ros__parameters:
+    joints:
+      - right_gripper_finger_r_joint
+    interface_name: effort

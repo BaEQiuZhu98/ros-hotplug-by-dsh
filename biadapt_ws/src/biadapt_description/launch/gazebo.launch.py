@@ -66,6 +66,9 @@ def generate_launch_description():
             "left_arm_controller",
             "right_arm_controller",
             "left_gripper_finger_l_controller",
+            "left_gripper_finger_r_controller",
+            "right_gripper_finger_l_controller",
+            "right_gripper_finger_r_controller",
             "--param-file",
             os.path.join(pkg_biadapt_desc, 'config', 'biadapt_controller.yaml')
         ],
