@@ -69,7 +69,7 @@
         </visual>
       </link>
     </model>
-    
+
     <xacro:property name="world_size" value="6" />
 
     <xacro:property name="wall_1_size_length" value="0.1" />
@@ -86,11 +86,17 @@
 
     <xacro:property name="table_size_length" value="0.2" />
     <xacro:property name="table_size_width" value="1" />
-    <xacro:property name="table_size_height" value="0.4" />
+    <xacro:property name="table_size_height" value="0.6" />
     <xacro:property name="table_mass" value="10" />
 
-    <xacro:property name="cube_size" value="0.05" />
     <xacro:property name="cube_mass" value="0.01" />
+    <xacro:property name="cube_base_size" value="0.1" />
+    <xacro:property name="cube_edge_size" value="0.3" />
+    <xacro:property name="cube_edge_height" value="0.02" />
+    <xacro:property name="cube_handle_size" value="0.04" />
+    <xacro:property name="cube_handle_height" value="0.08" />
+    <xacro:property name="cube_top_size" value="0.08" />
+    <xacro:property name="cube_top_height" value="0.02" />
 
     <!-- 四面墙 -->
     <xacro:box_static
@@ -135,7 +141,7 @@
     />
 
     <!-- 障碍墙 -->
-    <xacro:box_static
+    <!-- <xacro:box_static
       prefix="obstacle"
       box_size_length="${obstacle_size_length}"
       box_size_width="${obstacle_size_width}"
@@ -144,11 +150,15 @@
       box_pose="${wall_1_size_width/4} ${wall_1_size_width/2 - obstacle_size_width/2} ${obstacle_size_height/2} 0 0 0"
       mat_type="picture"
       mat_value="granite.jpg"
-    />
+    /> -->
 
     <!-- 墙角桌子 + 桌子上小方块 -->
-    <xacro:property name="table_pose_x" value="${wall_1_size_width*3/4 - wall_1_size_length/2 - table_size_length/2}" />
-    <xacro:property name="table_pose_y" value="${wall_1_size_width/2 - wall_1_size_length/2 - table_size_width/2}" />
+    <!-- <xacro:property name="table_pose_x" value="${wall_1_size_width*3/4 - wall_1_size_length/2 -
+    table_size_length/2}" />
+    <xacro:property name="table_pose_y" value="${wall_1_size_width/2 - wall_1_size_length/2 -
+    table_size_width/2}" /> -->
+    <xacro:property name="table_pose_x" value="${table_size_length/2 + 0.3}" />
+    <xacro:property name="table_pose_y" value="0" />
     <xacro:box_static
       prefix="table"
       box_size_length="${table_size_length}"
@@ -159,13 +169,55 @@
       mat_type="color"
       mat_value="blue_dusty"
     />
-    <xacro:cube
-      cube_size="${cube_size}"
-      cube_mass="${cube_mass}"
-      cube_pose="${table_pose_x} ${table_pose_y} ${table_size_height + cube_size/2} 0 0 0"
-      mat_type="color"
-      mat_value="red_alert"
-    />
 
+    <model name="cube">
+      <pose>${table_pose_x} ${table_pose_y} ${table_size_height} 0 0 0</pose>
+
+      <link name="cube_link">
+        <pose>0 0 0 0 0 0</pose>
+
+        <xacro:collision_visual
+          prefix="cube_base"
+          pose="0 0 ${cube_base_size/2} 0 0 0"
+          size="${cube_base_size} ${cube_base_size} ${cube_base_size}"
+          color="red_alert"
+        />
+
+        <xacro:collision_visual
+          prefix="cube_edge"
+          pose="0 0 ${cube_base_size + cube_edge_height/2} 0 0 0"
+          size="${cube_edge_size} ${cube_edge_size} ${cube_edge_height}"
+          color="orange_industrial"
+        />
+
+        <xacro:collision_visual
+          prefix="cube_handle"
+          pose="0 0 ${cube_base_size + cube_edge_height + cube_handle_height/2} 0 0 0"
+          size="${cube_handle_size} ${cube_handle_size} ${cube_handle_height}"
+          color="yellow_warning"
+        />
+
+        <xacro:collision_visual
+          prefix="cube_top"
+          pose="0 0 ${cube_base_size + cube_edge_height + cube_handle_height + cube_top_height/2} 0 0 0"
+          size="${cube_top_size} ${cube_top_size} ${cube_top_height}"
+          color="green_forest"
+        />
+
+        <!-- 组合惯量，质心在 (0, 0, 0.0575) -->
+        <inertial>
+          <pose>0 0 0.0575 0 0 0</pose>
+          <mass>0.02</mass>
+          <inertia>
+            <ixx>3.596e-05</ixx>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyy>3.596e-05</iyy>
+            <iyz>0</iyz>
+            <izz>1.484e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    </model>
   </world>
 </sdf>

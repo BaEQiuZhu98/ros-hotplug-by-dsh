@@ -79,7 +79,7 @@ def generate_launch_description():
     )
 
     declare_run_nav2_cmd = DeclareLaunchArgument(
-        'run_nav2', default_value='True',
+        'run_nav2', default_value='False',
     )
     run_nav2 = LaunchConfiguration('run_nav2')
     run_nav2_cmd = IncludeLaunchDescription(
