@@ -40,7 +40,7 @@ def generate_launch_description():
     launch_dir = os.path.join(pkg_biadapt_desc, "launch")
 
     declare_run_rviz_cmd = DeclareLaunchArgument(
-        'run_rviz', default_value='True',
+        'run_rviz', default_value='False',
     )
     run_rviz = LaunchConfiguration('run_rviz')
     run_rviz_cmd = IncludeLaunchDescription(
@@ -91,6 +91,21 @@ def generate_launch_description():
         }.items()
     )
 
+    declare_run_moveit_cmd = DeclareLaunchArgument(
+        'run_moveit', default_value='True',
+    )
+    run_moveit = LaunchConfiguration('run_moveit')
+    pkg_biadapt_moveit = get_package_share_directory('biadapt_moveit_config')
+    movei_launch_dir = os.path.join(pkg_biadapt_moveit, "launch")
+    run_moveit_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(movei_launch_dir, 'moveit.launch.py')),
+        condition=IfCondition(run_moveit),
+        launch_arguments={
+            'use_sim_time': LaunchConfiguration('use_sim_time'),
+            'debug_enable': LaunchConfiguration('debug_enable'),
+        }.items()
+    )
+
     return LaunchDescription([
         declare_debug_enable_cmd,
         declare_use_sim_time_cmd,
@@ -103,4 +118,6 @@ def generate_launch_description():
         run_slam_cmd,
         declare_run_nav2_cmd,
         run_nav2_cmd,
+        declare_run_moveit_cmd,
+        run_moveit_cmd,
     ])

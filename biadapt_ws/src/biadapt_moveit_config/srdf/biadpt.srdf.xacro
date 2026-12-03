@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro">
+    <xacro:include filename="$(find biadapt_moveit_config)/srdf/biadpt.base.xacro" />
+
+    <group name="left_arm_group">
+        <chain base_link="left_base_link" tip_link="left_tool0" />
+    </group>
+    <xacro:arm_state
+        prefix="left"
+        state_name="init"
+        group="left_arm_group"
+        values="${[0, 0, 0, 0, 0, 0]}" />
+    <xacro:arm_state
+        prefix="left"
+        state_name="no_touch"
+        group="left_arm_group"
+        values="${[4.65, -1, 1, -1.6, -1.6, 0.1]}" />
+    <xacro:arm_state
+        prefix="left"
+        state_name="touch"
+        group="left_arm_group"
+        values="${[4.65, -0.47, 1, -1.6, -1.6, 0.1]}" />
+
+    <group name="right_arm_group">
+        <chain base_link="right_base_link" tip_link="right_tool0" />
+    </group>
+    <xacro:arm_state
+        prefix="right"
+        state_name="init"
+        group="right_arm_group"
+        values="${[0, 0, 0, 0, 0, 0]}" />
+    <xacro:arm_state
+        prefix="right"
+        state_name="no_touch"
+        group="right_arm_group"
+        values="${[-1.5, -1.5, -1.5, -0.5, 1.6, 0]}" />
+    <xacro:arm_state
+        prefix="right"
+        state_name="touch"
+        group="right_arm_group"
+        values="${[-1.5, -2.55, -1.5, -0.5, 1.6, 0]}" />
+
+    <passive_joint name="left_gripper_finger_l_joint" />
+    <passive_joint name="left_gripper_finger_r_joint" />
+    <passive_joint name="right_gripper_finger_l_joint" />
+    <passive_joint name="right_gripper_finger_r_joint" />
+
+    <xacro:arm_disable_collisions prefix="left" />
+    <xacro:arm_disable_collisions prefix="right" />
+    <disable_collisions link1="base_link" link2="torso_link" reason="Adjacent" />
+    <disable_collisions link1="base_link" link2="front_caster_wheel_link" reason="Adjacent" />
+    <disable_collisions link1="base_link" link2="left_wheel_link" reason="Adjacent" />
+    <disable_collisions link1="base_link" link2="right_wheel_link" reason="Adjacent" />
+    <disable_collisions link1="torso_link" link2="left_base_link" reason="Adjacent" />
+    <disable_collisions link1="torso_link" link2="right_base_link" reason="Adjacent" />
+    <disable_collisions link1="torso_link" link2="laser_base_link" reason="Adjacent" />
+    <disable_collisions link1="torso_link" link2="head_link" reason="Adjacent" />
+</robot>

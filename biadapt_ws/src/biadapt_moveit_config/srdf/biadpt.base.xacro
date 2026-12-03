@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro">
+
+    <xacro:macro name="arm_state" params="prefix state_name group values">
+        <group_state name="${prefix}_${state_name}_state" group="${group}">
+            <joint name="${prefix}_shoulder_pan_joint" value="${values[0]}" />
+            <joint name="${prefix}_shoulder_lift_joint" value="${values[1]}" />
+            <joint name="${prefix}_elbow_joint" value="${values[2]}" />
+            <joint name="${prefix}_wrist_1_joint" value="${values[3]}" />
+            <joint name="${prefix}_wrist_2_joint" value="${values[4]}" />
+            <joint name="${prefix}_wrist_3_joint" value="${values[5]}" />
+        </group_state>
+    </xacro:macro>
+
+    <xacro:macro name="arm_disable_collisions" params="prefix">
+        <disable_collisions link1="${prefix}_base_link" link2="${prefix}_base_link_inertia" reason="Adjacent" />
+        <disable_collisions link1="${prefix}_base_link_inertia" link2="${prefix}_shoulder_link" reason="Adjacent" />
+        <disable_collisions link1="${prefix}_shoulder_link" link2="${prefix}_upper_arm_link" reason="Adjacent" />
+        <disable_collisions link1="${prefix}_upper_arm_link" link2="${prefix}_forearm_link" reason="Adjacent" />
+        <disable_collisions link1="${prefix}_forearm_link" link2="${prefix}_wrist_1_link" reason="Adjacent" />
+        <disable_collisions link1="${prefix}_wrist_1_link" link2="${prefix}_wrist_2_link" reason="Adjacent" />
+        <disable_collisions link1="${prefix}_wrist_2_link" link2="${prefix}_wrist_3_link" reason="Adjacent" />
+        <disable_collisions link1="${prefix}_wrist_3_link" link2="${prefix}_tool0" reason="Adjacent" />
+        <disable_collisions link1="${prefix}_tool0" link2="${prefix}_gripper_base_link" reason="Adjacent" />
+        <disable_collisions link1="${prefix}_gripper_base_link" link2="${prefix}_gripper_finger_l_link" reason="Adjacent" />
+        <disable_collisions link1="${prefix}_gripper_base_link" link2="${prefix}_gripper_finger_r_link" reason="Adjacent" />
+    </xacro:macro>
+
+</robot>
