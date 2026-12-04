@@ -154,3 +154,10 @@
 - 备选项：沿用托盘；用带边缘+把手组合物体。
 - 决定：用组合物体。双臂夹边缘（0.3×0.3，夹取点离重心近、力矩小），单臂夹把手（阶段 5）。3.4（建模型）与 3.5（空载夹持搬移）合并为 3.4「双臂空载夹持搬移（阶段 3 验收）」。
 - 后果：阶段 3 验收对象从「托盘」变「组合物体」；单臂夹把手的稳定性（R8）留阶段 5 前验证；TASKS.md 3.4/3.5 合并、3.5 删除。
+
+### D26 3.4 实现方案从 MTC 改为 MoveGroup 状态机
+
+- 背景：3.4 原计划用 MTC（moveit_task_constructor）的 Merger 实现双臂同步夹持搬移。实际踩坑：MTC 的 stage 在 plan 阶段执行（effort 副作用时机错乱）、MTC 对非轨迹动作（effort 夹爪）无原生支持、MoveIt2 的 MoveGroupInterface 双臂 `move()` 受 move_group 单轨迹锁限制（`Cannot push a new trajectory while another is being executed`）。
+- 备选项：MTC（Merger + execute_task_solution）；MoveGroup 状态机 + 直接发 FollowJointTrajectory。
+- 决定：MoveGroup 状态机（`biadapt_move_group` 包）。夹爪 effort 用外部 publisher；双臂同步用「MoveGroupInterface::plan 分别规划 + 两个 FollowJointTrajectory action client 同时发」绕过 move_group 单轨迹锁。
+- 后果：放弃 MTC（`biadapt_mtc` 包废弃）；3.4 落地为 `biadapt_move_group` 包；双臂同步控制精确；阶段 4 技能原语用状态机动作封装。

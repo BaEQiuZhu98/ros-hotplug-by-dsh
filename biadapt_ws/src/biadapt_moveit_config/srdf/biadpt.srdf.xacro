@@ -20,6 +20,11 @@
         state_name="touch"
         group="left_arm_group"
         values="${[4.65, -0.47, 1, -1.6, -1.6, 0.1]}" />
+    <xacro:arm_state
+        prefix="left"
+        state_name="touch_up"
+        group="left_arm_group"
+        values="${[4.47, -0.55, 1.16, -1.68, -1.68, -0.05]}" />
 
     <group name="right_arm_group">
         <chain base_link="right_base_link" tip_link="right_tool0" />
@@ -39,6 +44,11 @@
         state_name="touch"
         group="right_arm_group"
         values="${[-1.5, -2.55, -1.5, -0.5, 1.6, 0]}" />
+    <xacro:arm_state
+        prefix="right"
+        state_name="touch_up"
+        group="right_arm_group"
+        values="${[-1.31, -2.51, -1.59, -0.45, 1.57, 0.18]}" />
 
     <passive_joint name="left_gripper_finger_l_joint" />
     <passive_joint name="left_gripper_finger_r_joint" />
