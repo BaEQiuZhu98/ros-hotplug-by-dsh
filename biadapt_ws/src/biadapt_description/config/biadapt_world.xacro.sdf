@@ -147,7 +147,8 @@
       box_size_width="${obstacle_size_width}"
       box_size_height="${obstacle_size_height}"
       box_mass="${obstacle_mass}"
-      box_pose="${wall_1_size_width/4} ${wall_1_size_width/2 - obstacle_size_width/2} ${obstacle_size_height/2} 0 0 0"
+      box_pose="${wall_1_size_width/4} ${wall_1_size_width/2 - obstacle_size_width/2}
+    ${obstacle_size_height/2} 0 0 0"
       mat_type="picture"
       mat_value="granite.jpg"
     /> -->
@@ -204,18 +205,8 @@
           color="green_forest"
         />
 
-        <!-- 组合惯量，质心在 (0, 0, 0.0575) -->
-        <inertial>
-          <pose>0 0 0.0575 0 0 0</pose>
-          <mass>0.02</mass>
-          <inertia>
-            <ixx>3.596e-05</ixx>
-            <ixy>0</ixy>
-            <ixz>0</ixz>
-            <iyy>3.596e-05</iyy>
-            <iyz>0</iyz>
-            <izz>1.484e-05</izz>
-          </inertia>
+        <inertial auto="true">
+          <mass>${cube_mass}</mass>
         </inertial>
       </link>
     </model>

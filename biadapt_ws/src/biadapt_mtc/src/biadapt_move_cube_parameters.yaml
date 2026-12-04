@@ -1,0 +1,33 @@
+biadapt_move_cube:
+  left_arm_group_name:
+    type: string
+    validation:
+      not_empty<>: []
+  left_arm_pose_init:
+    type: string
+    validation:
+      not_empty<>: []
+  left_arm_pose_no_touch:
+    type: string
+    validation:
+      not_empty<>: []
+  left_arm_pose_touch:
+    type: string
+    validation:
+      not_empty<>: []
+  right_arm_group_name:
+    type: string
+    validation:
+      not_empty<>: []
+  right_arm_pose_init:
+    type: string
+    validation:
+      not_empty<>: []
+  right_arm_pose_no_touch:
+    type: string
+    validation:
+      not_empty<>: []
+  right_arm_pose_touch:
+    type: string
+    validation:
+      not_empty<>: []

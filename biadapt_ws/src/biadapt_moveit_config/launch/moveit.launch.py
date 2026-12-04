@@ -32,6 +32,7 @@ def generate_launch_description():
             {
                 "use_sim_time": use_sim_time,
                 "publish_robot_description_semantic": True,
+                "capabilities": "move_group/ExecuteTaskSolutionCapability",
             },
         ],
     )

@@ -1,0 +1,12 @@
+/**:
+  ros__parameters:
+    execute: true
+    left_arm_group_name: "left_arm_group"
+    left_arm_pose_init: "left_init_state"
+    left_arm_pose_no_touch: "left_no_touch_state"
+    left_arm_pose_touch: "left_touch_state"
+
+    right_arm_group_name: "right_arm_group"
+    right_arm_pose_init: "right_init_state"
+    right_arm_pose_no_touch: "right_no_touch_state"
+    right_arm_pose_touch: "right_touch_state"

@@ -147,3 +147,10 @@
 - 备选项：position 接口（调大 velocity limit / 调 position_proportional_gain 缓解）；effort 力控（forward_command_controller）。
 - 决定：改用 effort 力控。4 个 finger joint 独立 prismatic（无 mimic），各配 `forward_command_controller/ForwardCommandController`（`interface_name: effort`），开合由 topic 发 effort 驱动。
 - 后果：夹爪从 action 接口改为 topic 接口（`Float64MultiArray`）；effort 开环无精确位置控制，只能「张到 limit」或「合到接触力平衡」；重力由 effort 顶住（实测 5.0 / -5.0 可顶回）。TASKS.md 3.2 与 `doc/tasks/3.2.md` 同步修改。
+
+### D25 物体从「托盘」改为「带边缘+把手组合物体」，3.4/3.5 合并
+
+- 背景：阶段 3 原计划用托盘（低重心、宽底座、高摩擦底面）。实际物体设计为组合物体：底座 0.1³ + 突出边缘 0.3×0.3×0.02（双臂夹）+ 中间把手 0.04²×0.08（单臂夹）+ 顶部 0.08²×0.02，质心 (0, 0, 0.0575)，质量 0.02kg。
+- 备选项：沿用托盘；用带边缘+把手组合物体。
+- 决定：用组合物体。双臂夹边缘（0.3×0.3，夹取点离重心近、力矩小），单臂夹把手（阶段 5）。3.4（建模型）与 3.5（空载夹持搬移）合并为 3.4「双臂空载夹持搬移（阶段 3 验收）」。
+- 后果：阶段 3 验收对象从「托盘」变「组合物体」；单臂夹把手的稳定性（R8）留阶段 5 前验证；TASKS.md 3.4/3.5 合并、3.5 删除。
