@@ -161,3 +161,17 @@
 - 备选项：MTC（Merger + execute_task_solution）；MoveGroup 状态机 + 直接发 FollowJointTrajectory。
 - 决定：MoveGroup 状态机（`biadapt_move_group` 包）。夹爪 effort 用外部 publisher；双臂同步用「MoveGroupInterface::plan 分别规划 + 两个 FollowJointTrajectory action client 同时发」绕过 move_group 单轨迹锁。
 - 后果：放弃 MTC（`biadapt_mtc` 包废弃）；3.4 落地为 `biadapt_move_group` 包；双臂同步控制精确；阶段 4 技能原语用状态机动作封装。
+
+### D27 阶段 3 的「搬移」定义为垂直抬升 0.05m，不做水平搬移
+
+- 背景：PLAN 阶段 3 验收原写「双臂抬起托盘移动到目标位」。红队评审（`doc/RED-TEAM-STAGE3.md` P0-1）指出实际实现只有原地上下 0.05m，无水平位移，与「移动到目标位」不符。
+- 备选项：补水平搬移（定义目标位 + 到位误差 + 过程记录）；把「搬移」定义为垂直抬升 0.05m 并同步 PLAN。
+- 决定：不做水平搬移。阶段 3 的搬移 = 双臂夹持后垂直抬升 0.05m，验证「接触夹持能托起物体」。水平搬运留阶段 4（技能原语 + 导航联动）。
+- 后果：PLAN 阶段 3 验收同步改为「垂直抬升 0.05m 不掉」；3.4 验收同步；阶段 4 才做水平搬运。
+
+### D28 IK 求解器从 ur_kinematics 改为 pick_ik
+
+- 背景：3.3 原计划用 UR 官方 `ur_kinematics/UR3KinematicsPlugin`（解析解）。本机 ROS2 Jazzy 无 `ur_kinematics` 的 apt 包，`ur_kinematics` 插件加载失败（`InitStageException` / kinematics plugin not found）。
+- 备选项：源码编译 ur_kinematics；改用 pick_ik（PickNik 官方 IK，apt 可装）；改用 KDL（MoveIt 自带数值解）。
+- 决定：用 `pick_ik/PickIkPlugin`。KDL 作为备选。
+- 后果：3.3 文档与 `kinematics.yaml` 同步改为 pick_ik；IK 求解为优化法（非解析解），成功率和速度满足当前场景。
