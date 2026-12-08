@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <robot xmlns:xacro="http://wiki.ros.org/xacro">
-    <xacro:include filename="$(find biadapt_moveit_config)/srdf/biadpt.base.xacro" />
+    <xacro:include filename="$(find biadapt_moveit_config)/srdf/biadapt.base.xacro" />
 
     <group name="left_arm_group">
         <chain base_link="left_base_link" tip_link="left_tool0" />
@@ -61,8 +61,6 @@
     <disable_collisions link1="base_link" link2="front_caster_wheel_link" reason="Adjacent" />
     <disable_collisions link1="base_link" link2="left_wheel_link" reason="Adjacent" />
     <disable_collisions link1="base_link" link2="right_wheel_link" reason="Adjacent" />
-    <disable_collisions link1="torso_link" link2="left_base_link" reason="Adjacent" />
-    <disable_collisions link1="torso_link" link2="right_base_link" reason="Adjacent" />
     <disable_collisions link1="torso_link" link2="laser_base_link" reason="Adjacent" />
     <disable_collisions link1="torso_link" link2="head_link" reason="Adjacent" />
 </robot>

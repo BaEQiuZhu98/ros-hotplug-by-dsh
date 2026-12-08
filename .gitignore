@@ -1,4 +1,5 @@
 .vscode
+.dsh
 .myfile
 build
 install

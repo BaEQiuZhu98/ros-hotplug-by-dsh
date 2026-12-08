@@ -219,3 +219,24 @@
 - 备选项：OpenAI function calling + structured outputs；Anthropic tool use；DeepSeek function calling；其他云端；本地模型（纯 CPU 不可行）。
 - 决定：LLM 接入要求——支持 function calling / tool use 的结构化输出（JSON schema strict）；temperature 低（0~0.1）；few-shot 示例；schema 校验失败时带原始指令重试；规划器接口不绑定供应商（阶段 6 换 DSH）。最终供应商与模型版本在 4.3 拍板。
 - 后果：4.3 前需确认供应商与 API key；规划器 LLM 前端可替换；供应商选择影响结构化输出的实现细节。
+
+### D35 阶段 5 故障注入时机钉死为「夹取前」
+
+- 背景：PLAN 阶段 5 只说「注入左臂关节卡死」，未定义注入时机。故障发生在夹取前、夹取中、抬升中、放下后，物理难度差异很大：夹取中/抬升中需要「中断 + 恢复 + 物体状态」三环，当前设计未覆盖；夹取前物体在桌面原位、双臂未接触，中断恢复最简单。
+- 备选项：夹取前注入（场景 A）；夹取中注入；抬升中注入；不限定时机。
+- 决定：阶段 5 的故障注入时机钉死为「夹取前」——故障发生时双臂尚未接触物体，物体在桌面原位。
+- 后果：阶段 5 仅验证「检测 → 重规划 → 单臂完成任务」，不验证「双臂夹持中途接管」；中断恢复简化为「右臂退回接近位，物体不动」；`single_arm_pick` 前置「把手可及」在物体未移动时成立；夹取中/抬升中场景列为后续扩展，不压阶段 5 验收。
+
+### D36 阶段 4 场景简化：单物体 + setNamedTarget 进关键路径
+
+- 背景：D30 后阶段 4 场景「举高放下」的规划决策空间为零；D31 曾决定「多物体 + 序列结构变化」进关键路径。但「多物体」主要验证「物体参数选择」（槽位填充），不是「序列规划」；且多物体增加「夹取点参数化 + 可达性验证」工作。`setPoseTarget` 依赖 IK（pick_ik 优化法），偶发失败，增加不稳定性。
+- 备选项：保留多物体 + setPoseTarget 进关键路径；单物体 + setNamedTarget 进关键路径，多物体 + setPoseTarget 作为可选进阶。
+- 决定：阶段 4 关键路径 = 单物体 + `setNamedTarget`（固定位姿示教）；多物体 + `setPoseTarget`（坐标 + IK）作为可选进阶，不压关键路径。
+- 后果：阶段 4 验收聚焦「序列结构变化（wait）+ 规划器/执行器分离」，不依赖 IK 成功率；多物体、setPoseTarget 留作扩展；4.1 步骤 3 参数化从「坐标 + compute_ik」调整为「命名位姿优先，坐标 + IK 可选」；「规划」的真实决策空间由 wait 等序列结构变化提供。
+
+### D37 阶段 4 不做 CollisionObject 与固定 OMPL seed
+
+- 背景：4.1 原计划把桌子/物体作为 CollisionObject 加入 planning scene（防撞桌），并固定 OMPL seed 保证轨迹可复现。但物体是「被操作对象」，整个包围盒会阻碍夹取（夹爪要进入包围盒）；MoveIt2 也没有通过 YAML 配置 OMPL seed 的入口（OMPL RNG 全局管理）。
+- 备选项：CollisionObject + seed；不做 CollisionObject（固定位姿示教 + 允许接触），不固定 seed（plan 缓存 + execute）。
+- 决定：不做 CollisionObject；不固定 OMPL seed。技能执行用 `setNamedTarget` 固定位姿示教（夹取时允许接触），轨迹可复现靠「plan 一次、缓存、重复 execute」。
+- 后果：阶段 4 技能执行不依赖场景碰撞体（夹取时允许接触，规避包围盒阻碍）；可复现靠 plan 缓存，不依赖 seed；阶段 7 评测前若需要轨迹一致，用 plan 缓存或多次统计。CollisionObject 留作「静态障碍防撞」的后续扩展。

@@ -40,7 +40,7 @@
 
 ### P0-6 接口文档修正
 
-- 当前状态：大部分已修。3.3 group/chain/group_state/IK 已修，D28 补 pick_ik ADR，3.2 符号已修；`biadpt` 文件名未统一。
+- 当前状态：大部分已修。3.3 group/chain/group_state/IK 已修，D28 补 pick_ik ADR，3.2 符号已修；`biadapt` 文件名未统一。
 - 处置：文件名统一挂 4.1（低风险改名，launch 同步）。
 - 归属：4.1。
 
@@ -54,8 +54,8 @@
 
 | 条目 | 当前状态 | 归属 |
 |---|---|---|
-| MoveIt 规划场景加入桌子与物体（CollisionObject） | 未做 | 4.1/4.2 |
-| 固定 OMPL seed 或缓存规划结果 | 未做 | 4.1 |
+| MoveIt 规划场景加入桌子与物体（CollisionObject） | 经 D37 决定不做 | 留作后续扩展 |
+| 固定 OMPL seed 或缓存规划结果 | 经 D37 决定用 plan 缓存 + execute，不固定 seed | 4.1 |
 | 单命令复现入口 + 目标位置参数化 | 未做 | 4.4 |
 | RTF 基准量化（回填 R7） | 未做 | 阶段 7 |
 | 双臂外伸后的 footprint | 未做 | 4.5（可选进阶导航前） |
@@ -64,7 +64,7 @@
 
 | 归属 | 条目 |
 |---|---|
-| 4.1 | P0-2、P0-3、P0-4、P0-6、P0-7；P1 CollisionObject、OMPL seed |
+| 4.1 | P0-2、P0-3、P0-4、P0-6、P0-7；P1 plan 缓存（CollisionObject、seed 经 D37 不做） |
 | 4.4 | P1 单命令复现入口 |
 | 4.5 | P1 footprint |
 | 阶段 7 | P1 RTF 基准 |

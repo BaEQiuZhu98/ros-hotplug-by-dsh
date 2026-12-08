@@ -13,6 +13,8 @@
     </xacro:macro>
 
     <xacro:macro name="arm_disable_collisions" params="prefix">
+        <disable_collisions link1="torso_link" link2="${prefix}_base_link" reason="Adjacent" />
+        <disable_collisions link1="torso_link" link2="${prefix}_base_link_inertia" reason="Adjacent" />
         <disable_collisions link1="${prefix}_base_link" link2="${prefix}_base_link_inertia" reason="Adjacent" />
         <disable_collisions link1="${prefix}_base_link_inertia" link2="${prefix}_shoulder_link" reason="Adjacent" />
         <disable_collisions link1="${prefix}_shoulder_link" link2="${prefix}_upper_arm_link" reason="Adjacent" />

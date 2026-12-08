@@ -20,7 +20,7 @@
 依据：
 
 1. PLAN 的阶段 3 验收是「双臂抬起托盘移动到目标位」。实际执行是原地夹持后上移 0.05 m、再下移回原位，没有水平搬移，也没有任何目标位坐标。阶段门设计把这一点列为「盲区 1」，只提出问题，没有结论。
-2. 「托盘不掉」没有量化证据。日志只有 `dual arm lift done`；代码只等两个 FollowJointTrajectory goal 结束，不校验 result（`biadpt_move_two_arm_task.cpp:120-131`）；物体位姿、接触力、掉落检测、失败判据全部未记录。肉眼观察之外的证据为零。
+2. 「托盘不掉」没有量化证据。日志只有 `dual arm lift done`；代码只等两个 FollowJointTrajectory goal 结束，不校验 result（`biadapt_arm_task.cpp:120-131`）；物体位姿、接触力、掉落检测、失败判据全部未记录。肉眼观察之外的证据为零。
 3. 物理参数与文档互相矛盾：物体质量文档 0.02 kg、模型 0.01 kg（`biadapt_world.xacro.sdf:92`）；文档写「惯量手填」、模型用 `<inertial auto="true">`；文档质心 0.0575 m 与几何不符；手指质量 0.0001 kg。
 4. 阶段门自身没有闭环：通过条件 5 项全部未勾选，闭卷排错 5 题无答案，红队 4 条盲区只有问题没有结论（`STAGE3-GATE.md:84-90`）。
 5. 阶段 3 的抓取只在临时改动过的世界里成立：桌高改到 0.6 m、桌子移到 (0.4, 0)、障碍墙注释掉，地图未重建。3.1 文档自己算出最终世界的 0.4 m 桌高不可达。这次场景切换没有 ADR，也没有任务归属。
@@ -66,7 +66,7 @@
 
 **P-1-5 夹持力上限与标定缺失**
 
-- finger joint 的 `limit effort=20`（`arm.xacro:109/116`）；3.2 实测用 5.0 N（`tasks/3.2.md:69`）；3.4 状态机固定用 0.2 N（`biadpt_move_two_arm_task.cpp:84/91`）。三个数字没有标定关系，也没有「最小能夹住、不压坏」的记录。`STAGE3-GATE.md:59` 已把「effort 标定结论未记录」列为技术债，但 `tasks/3.4.md:44` 的验收第 4 条仍写着「effort 值标定合理」，该条实际未达成。
+- finger joint 的 `limit effort=20`（`arm.xacro:109/116`）；3.2 实测用 5.0 N（`tasks/3.2.md:69`）；3.4 状态机固定用 0.2 N（`biadapt_arm_task.cpp:84/91`）。三个数字没有标定关系，也没有「最小能夹住、不压坏」的记录。`STAGE3-GATE.md:59` 已把「effort 标定结论未记录」列为技术债，但 `tasks/3.4.md:44` 的验收第 4 条仍写着「effort 值标定合理」，该条实际未达成。
 
 **P-1-6 接触参数（刚度、阻尼）未调、未记录**
 
@@ -91,11 +91,11 @@
 
 已核实一致的部分：
 
-- 控制器名一致：`left_arm_controller`、`right_arm_controller` 与 4 个 `*_gripper_finger_*_controller` 在 `config/biadapt_controller.yaml:11-27`、`gazebo.launch.py:63-75`、`moveit_controllers.yaml:11-13`、代码 `biadpt_move_two_arm_task.cpp:19-24` 中完全一致。
-- action 名一致：MoveIt 侧 `action_ns: follow_joint_trajectory` + controller 名，与代码直发的 `/left_arm_controller/follow_joint_trajectory`、`/right_arm_controller/follow_joint_trajectory`（`biadpt_move_two_arm_task.cpp:107-110`）一致。
-- 夹爪话题一致：`forward_command_controller` 的 `~/commands` + `interface_name: effort`，代码发 `/<controller>/commands`（`biadpt_move_two_arm_task.cpp:24`），与 `tasks/3.2.md:63` 的示例一致。
-- planning group 名一致：SRDF 的 `left_arm_group`/`right_arm_group`（`biadpt.srdf.xacro:5/29`）、`kinematics.yaml:1/5`、代码 `MoveGroupInterface(node, "left_arm_group")`（`biadpt_move_two_arm_task.cpp:12`）三处一致。
-- group_state 生成名一致：SRDF 宏生成 `${prefix}_${state_name}_state`（`biadpt.base.xacro:5`），即 `left_init_state` 等，与代码 `setNamedTarget("left_init_state")`、`setNamedTarget("left_" + state)`（`biadpt_move_two_arm_task.cpp:32/98`）一致。
+- 控制器名一致：`left_arm_controller`、`right_arm_controller` 与 4 个 `*_gripper_finger_*_controller` 在 `config/biadapt_controller.yaml:11-27`、`gazebo.launch.py:63-75`、`moveit_controllers.yaml:11-13`、代码 `biadapt_arm_task.cpp:19-24` 中完全一致。
+- action 名一致：MoveIt 侧 `action_ns: follow_joint_trajectory` + controller 名，与代码直发的 `/left_arm_controller/follow_joint_trajectory`、`/right_arm_controller/follow_joint_trajectory`（`biadapt_arm_task.cpp:107-110`）一致。
+- 夹爪话题一致：`forward_command_controller` 的 `~/commands` + `interface_name: effort`，代码发 `/<controller>/commands`（`biadapt_arm_task.cpp:24`），与 `tasks/3.2.md:63` 的示例一致。
+- planning group 名一致：SRDF 的 `left_arm_group`/`right_arm_group`（`biadapt.srdf.xacro:5/29`）、`kinematics.yaml:1/5`、代码 `MoveGroupInterface(node, "left_arm_group")`（`biadapt_arm_task.cpp:12`）三处一致。
+- group_state 生成名一致：SRDF 宏生成 `${prefix}_${state_name}_state`（`biadapt.base.xacro:5`），即 `left_init_state` 等，与代码 `setNamedTarget("left_init_state")`、`setNamedTarget("left_" + state)`（`biadapt_arm_task.cpp:32/98`）一致。
 
 问题：
 
@@ -105,7 +105,7 @@
 
 **P-2-2 3.3 文档写的 group_state 名与实现不符**
 
-- `tasks/3.3.md:52` 写 group_state `home`。实现是 `init`/`no_touch`/`touch`/`touch_up` 各左右一套（`biadpt.srdf.xacro:8-51`），3.4 文档写的也是这四个（`tasks/3.4.md:20`）。两份任务文档对同一对象给出不同的名字。
+- `tasks/3.3.md:52` 写 group_state `home`。实现是 `init`/`no_touch`/`touch`/`touch_up` 各左右一套（`biadapt.srdf.xacro:8-51`），3.4 文档写的也是这四个（`tasks/3.4.md:20`）。两份任务文档对同一对象给出不同的名字。
 
 **P-2-3 IK 求解器文档写 `ur_kinematics`，实现用 `pick_ik`，且没有 ADR**
 
@@ -113,11 +113,11 @@
 
 **P-2-4 3.2 批复中的 effort 符号结论与 URDF、代码不一致**
 
-- 批复写「要让两指同向合拢，`finger_l` 发 `+5.0`、`finger_r` 发 `-5.0`」（`.myfile/queryAndAnswerAfterTask.md` 3.2 批复第 4 题）。URDF 中 `finger_r` 的 axis 是 `-x`（`arm.xacro:115`），正 effort 沿 `-x` 即向中心合拢；代码对四指统一发 `+0.2` 合拢（`biadpt_move_two_arm_task.cpp:88-93`）。代码与 URDF 一致，批复的错误在于把「轴方向相反」当成了「命令值要反号」。3.4 的代码审查段已自行纠正，但 3.2 批复正文仍是错的。
+- 批复写「要让两指同向合拢，`finger_l` 发 `+5.0`、`finger_r` 发 `-5.0`」（`.myfile/queryAndAnswerAfterTask.md` 3.2 批复第 4 题）。URDF 中 `finger_r` 的 axis 是 `-x`（`arm.xacro:115`），正 effort 沿 `-x` 即向中心合拢；代码对四指统一发 `+0.2` 合拢（`biadapt_arm_task.cpp:88-93`）。代码与 URDF 一致，批复的错误在于把「轴方向相反」当成了「命令值要反号」。3.4 的代码审查段已自行纠正，但 3.2 批复正文仍是错的。
 
 **P-2-5 文件名与包名拼写不一致，存在废弃配置残留**
 
-- `biadapt_moveit_config/srdf/biadpt.srdf.xacro` 与 `srdf/biadpt.base.xacro` 的文件名是 `biadpt`，包名与 launch 里的 `robot_name` 是 `biadapt`。launch 里显式写路径所以能跑，第三方按包名推断文件名会找不到。
+- `biadapt_moveit_config/srdf/biadapt.srdf.xacro` 与 `srdf/biadapt.base.xacro` 的文件名是 `biadapt`，包名与 launch 里的 `robot_name` 是 `biadapt`。launch 里显式写路径所以能跑，第三方按包名推断文件名会找不到。
 - `moveit.launch.py:35` 仍声明 `MoveGroup/ExecuteTaskSolutionCapability`（MTC 能力）。D26 已放弃 MTC，此配置属于废弃残留，会让能力列表与实际方案不一致。
 
 **P-2-6 任务状态与任务文件内部状态不一致**
@@ -135,7 +135,7 @@
 1. 以代码为准改 3.3 文档：`left_arm_group`/`right_arm_group`、chain 起点 `left_base_link`/`right_base_link`、group_state 四个名字、IK 求解器 `pick_ik`。
 2. 补一条 ADR：`ur_kinematics` → `pick_ik` 的背景、备选、后果，或直接把 D 编号挂到 D26 之后。
 3. 修 3.2 批复第 4 题的符号结论，避免后续按「反号」实现。
-4. 统一文件名 `biadpt` → `biadapt`，删除 `ExecuteTaskSolutionCapability`。
+4. 统一文件名 `biadapt` → `biadapt`，删除 `ExecuteTaskSolutionCapability`。
 
 ---
 
@@ -150,24 +150,24 @@
 
 **P-3-2 默认初始位姿自碰，用换位姿规避，根因未解**
 
-- SRDF 的 `init` 是全 0（`biadpt.srdf.xacro:8-12`）。`STAGE3-GATE.md:64` 自认「初始位姿夹爪碰底盘（用 no_touch 规避），根因未解」。这是默认姿态的安全边界问题：任何一次「先回 init」都会回到自碰姿态，而 `run()` 的第一步就是回 `left_init_state`（`biadpt_move_two_arm_task.cpp:32-35`）。
+- SRDF 的 `init` 是全 0（`biadapt.srdf.xacro:8-12`）。`STAGE3-GATE.md:64` 自认「初始位姿夹爪碰底盘（用 no_touch 规避），根因未解」。这是默认姿态的安全边界问题：任何一次「先回 init」都会回到自碰姿态，而 `run()` 的第一步就是回 `left_init_state`（`biadapt_arm_task.cpp:32-35`）。
 - 规划起点处于自碰状态时，`CheckStartStateCollision` 本应拒绝；日志中该步显示 `Goal constraints are already satisfied`（`.myfile/log/20261204142029.log:518`），等于跳过了碰撞校验。
 
 **P-3-3 夹爪开环控制，无上限、无反馈、无滑脱检测**
 
-- `publishCloseGripper` 固定发 0.2 N（`biadpt_move_two_arm_task.cpp:88-93`），无最大 effort 限幅；`forward_command_controller` 本身也不提供夹持力上限。
+- `publishCloseGripper` 固定发 0.2 N（`biadapt_arm_task.cpp:88-93`），无最大 effort 限幅；`forward_command_controller` 本身也不提供夹持力上限。
 - 夹持后仅 `sleep(500ms)`（同文件 `:55`）就进入上移，不读 `/joint_states` 判断手指是否到接触、是否夹住。`STAGE3-GATE.md:60` 自认「无法判断真夹住/滑脱」。
 - 物体若在半空滑脱，状态机仍会执行下移、松爪、回位，没有任何中止或保护动作。
 
 **P-3-4 失败路径未处理**
 
-- `liftDualArm` 在任一臂 `plan()` 失败时直接 `return`（`biadpt_move_two_arm_task.cpp:99-105`），`run()` 继续执行下移与松爪，可能把仍被夹住的物体在半空松开。
+- `moveDualArmToPose` 在任一臂 `plan()` 失败时直接 `return`（`biadapt_arm_task.cpp:99-105`），`run()` 继续执行下移与松爪，可能把仍被夹住的物体在半空松开。
 - 两个 goal 发完后 `left_result.wait(); right_result.wait();`（同文件 `:126-129`）没有超时，也没有读取 result 判断 SUCCESS/ABORTED；控制器不响应时进程直接挂死。工作区日志里有实际证据：`MoveGroupInterface::move() failed or timeout reached`（`.myfile/log/20261204134119.log:31`、`20261204135701.log:30`），随后 5 s 未响应 SIGINT、又一个 10 s 未响应 SIGTERM，最终 SIGKILL（同文件 `:38-39`）。
-- 节点启动后立即执行 `task.run()`（`biadpt_move_group.cpp:18-19`），不等待 move_group/action server 就绪。上述失败日志与这一启动竞争一致。
+- 节点启动后立即执行 `task.run()`（`biadapt_move_group.cpp:18-19`），不等待 move_group/action server 就绪。上述失败日志与这一启动竞争一致。
 
 **P-3-5 已具备的安全项**
 
-- 双臂速度/加速度缩放都设为 0.2（`biadpt_move_two_arm_task.cpp:14-17`），方向正确。
+- 双臂速度/加速度缩放都设为 0.2（`biadapt_arm_task.cpp:14-17`），方向正确。
 - 规划级加速度上限 5.0 rad/s²（`joint_limits.yaml:4` 等），数值明确。
 - 接触非吸附，未使用 attach/weld（全仓无匹配），符合 D10。
 
@@ -195,7 +195,7 @@
 **P-4-1 核心判据是肉眼观察，没有量化数据**
 
 - 3.4 的五条验收（`tasks/3.4.md:41-45`）里，「物体不掉」「水平抬起不倾斜」全部依赖目视。
-- 日志能证明的只有流程跑完：`dual arm lift done` 在每次运行中出现两次（上移、下移各一次），例如 `.myfile/log/20261204142136.log:35` 与 `:44`。该日志在 `left_result.wait()/right_result.wait()` 之后无条件打印（`biadpt_move_two_arm_task.cpp:128-131`），goal 被 ABORT 也会打印。日志无法区分「夹住抬起」与「空手抬臂」。
+- 日志能证明的只有流程跑完：`dual arm lift done` 在每次运行中出现两次（上移、下移各一次），例如 `.myfile/log/20261204142136.log:35` 与 `:44`。该日志在 `left_result.wait()/right_result.wait()` 之后无条件打印（`biadapt_arm_task.cpp:128-131`），goal 被 ABORT 也会打印。日志无法区分「夹住抬起」与「空手抬臂」。
 - 没有物体位姿、没有 `/joint_states` 的手指接触状态、没有接触力、没有 `gz model -m cube` 的位姿记录。物体是否真的离桌、离桌多少、落下后是否回原位，全部无数据。
 
 **P-4-2 复现次数没有分母，失败运行未记录**
@@ -211,7 +211,7 @@
 **P-4-4 OMPL 随机性未处理**
 
 - 规划器是 RRTConnect（`ompl_planning.yaml:12-15`），采样随机，未设 seed。
-- 顺序动作全部走 `move()` 重新规划（`biadpt_move_two_arm_task.cpp:32-78`），每次运行的关节轨迹都不同。3.4 代码审查段已指出这一点，但没有处理。固定 named target 的规划通常成功率高，轨迹与接触时序仍不可逐次复现。
+- 顺序动作全部走 `move()` 重新规划（`biadapt_arm_task.cpp:32-78`），每次运行的关节轨迹都不同。3.4 代码审查段已指出这一点，但没有处理。固定 named target 的规划通常成功率高，轨迹与接触时序仍不可逐次复现。
 
 **P-4-5 复现需要两条命令，且节点启动即执行**
 
@@ -254,7 +254,7 @@
 **P-5-1 「移动到目标位」退化为原地上下 0.05 m**
 
 - PLAN 阶段 3 验收：「双臂抬起托盘移动到目标位，托盘不掉，接触夹持可复现」（`PLAN.md:64`）。
-- 实际状态机：到位 → 夹取 → 上移 0.05 m → 睡 2 s → 下移回 `touch_state` → 松爪 → 回 `no_touch`/`init`（`biadpt_move_two_arm_task.cpp:57-78`）。全程没有水平位移，没有目标位坐标，「目标位」在代码与文档中都不存在。
+- 实际状态机：到位 → 夹取 → 上移 0.05 m → 睡 2 s → 下移回 `touch_state` → 松爪 → 回 `no_touch`/`init`（`biadapt_arm_task.cpp:57-78`）。全程没有水平位移，没有目标位坐标，「目标位」在代码与文档中都不存在。
 - 3.4 把自己的验收第 2 条写成「搬移到目标位（上移 0.05m）」（`tasks/3.4.md:42`），用括号把「目标位」定义成 0.05 m 上移。这条改写没有 ADR 批准；D23 只去掉了带载，没有改「搬到目标位」。
 - `STAGE3-GATE.md:79` 把这一点列为红队盲区 1，只提问，未给结论；通过条件第 5 项却要求「4 个盲区有结论」（`STAGE3-GATE.md:90`）。
 
@@ -338,7 +338,7 @@
 
 **P0-6 接口文档修正**
 
-- 3.3 的 group 名、chain 起点、group_state 名、IK 求解器；补 pick_ik 的 ADR；修 3.2 批复的 effort 符号；统一 `biadpt` 文件名。
+- 3.3 的 group 名、chain 起点、group_state 名、IK 求解器；补 pick_ik 的 ADR；修 3.2 批复的 effort 符号；统一 `biadapt` 文件名。
 - 验收：文档中的名字能在代码/SRDF/配置中原样搜到。
 
 **P0-7 安全边界的最小闭环**

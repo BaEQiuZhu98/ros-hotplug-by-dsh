@@ -18,7 +18,7 @@ def generate_launch_description():
 
     moveit_config = (
         MoveItConfigsBuilder(robot_name="biadapt", package_name="biadapt_moveit_config")
-        .robot_description_semantic(Path("srdf") / "biadpt.srdf.xacro")
+        .robot_description_semantic(Path("srdf") / "biadapt.srdf.xacro")
         .planning_pipelines(default_planning_pipeline="ompl", pipelines=["ompl", "pilz_industrial_motion_planner", "stomp", "chomp"])
         .to_moveit_configs()
     )

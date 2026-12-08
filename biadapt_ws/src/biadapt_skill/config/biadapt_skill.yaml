@@ -1,0 +1,99 @@
+skills:
+  navigate_to_pose:
+    description: 导航到指定位置
+    action: /navigate_to_pose
+    depends_arms: []
+    params:
+      target:
+        type: string
+        enum: [table_edge]
+    preconditions:
+      - map_loaded
+      - localization_converged
+    effects:
+      - target_object_reachable
+    cancel: true
+
+  dual_arm_pick:
+    description: 双臂夹取物体
+    action: /dual_arm_pick
+    depends_arms: [left, right]
+    params:
+      object:
+        type: string
+        enum: [cube]
+    preconditions:
+      - left_arm_controller_active
+      - right_arm_controller_active
+      - target_object_reachable
+    effects:
+      - holding_object
+    cancel: true
+
+  dual_arm_vertical:
+    description: 双臂垂直移动
+    action: /dual_arm_vertical
+    depends_arms: [left, right]
+    params:
+      direction:
+        type: string
+        enum: [up, down]
+    preconditions:
+      - left_arm_controller_active
+      - right_arm_controller_active
+      - holding_object
+    effects:
+      - vertical_movement
+    cancel: true
+
+  dual_arm_release:
+    description: 双臂松开物体
+    action: /dual_arm_release
+    depends_arms: [left, right]
+    params: {}
+    preconditions:
+      - holding_object
+    effects:
+      - released
+    cancel: true
+
+  dual_arm_reset:
+    description: 双臂复位到安全收拢位姿
+    action: /dual_arm_reset
+    depends_arms: [left, right]
+    params: {}
+    preconditions:
+      - left_arm_controller_active
+      - right_arm_controller_active
+    effects:
+      - at_home
+    cancel: true
+
+  wait:
+    description: 等待指定时长
+    action: /wait
+    depends_arms: []
+    params:
+      duration:
+        type: double
+        unit: s
+        min: 0.0
+        max: 10.0
+    preconditions: []
+    effects: []
+    cancel: true
+
+  single_arm_pick:
+    description: 单手夹取组合物体把手
+    action: /single_arm_pick
+    depends_arms: [right]
+    params:
+      object:
+        type: string
+        enum: [composite]
+    preconditions:
+      - right_arm_controller_active
+      - target_object_reachable
+    effects:
+      - holding_object
+    cancel: true

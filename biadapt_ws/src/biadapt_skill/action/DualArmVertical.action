@@ -1,0 +1,9 @@
+# Goal（输入）
+string direction
+---
+# Result（结束时返回）
+bool success
+string message
+---
+# Feedback（执行中进度，可留空）
+string status

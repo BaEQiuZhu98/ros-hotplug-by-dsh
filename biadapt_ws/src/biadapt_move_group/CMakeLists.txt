@@ -8,24 +8,31 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(moveit_ros_planning_interface REQUIRED)
 find_package(Threads REQUIRED)
 find_package(control_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(biadapt_skill REQUIRED)
 
 include_directories(include)
 
 add_executable(biadapt_move_group
-  src/biadpt_move_group.cpp
-  src/biadpt_move_two_arm_task.cpp
+  src/biadapt_move_group.cpp
+  src/biadapt_arm_task.cpp
+  src/biadapt_arm_skill_action.cpp
 )
 
 target_compile_features(biadapt_move_group PUBLIC cxx_std_17)
 
 ament_target_dependencies(biadapt_move_group
   rclcpp
+  rclcpp_action
   std_msgs
   control_msgs
+  sensor_msgs
+  biadapt_skill
 )
 
 target_link_libraries(biadapt_move_group

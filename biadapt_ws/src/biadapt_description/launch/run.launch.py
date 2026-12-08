@@ -96,10 +96,25 @@ def generate_launch_description():
     )
     run_moveit = LaunchConfiguration('run_moveit')
     pkg_biadapt_moveit = get_package_share_directory('biadapt_moveit_config')
-    movei_launch_dir = os.path.join(pkg_biadapt_moveit, "launch")
+    moveit_launch_dir = os.path.join(pkg_biadapt_moveit, "launch")
     run_moveit_cmd = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(movei_launch_dir, 'moveit.launch.py')),
+        PythonLaunchDescriptionSource(os.path.join(moveit_launch_dir, 'moveit.launch.py')),
         condition=IfCondition(run_moveit),
+        launch_arguments={
+            'use_sim_time': LaunchConfiguration('use_sim_time'),
+            'debug_enable': LaunchConfiguration('debug_enable'),
+        }.items()
+    )
+
+    declare_run_move_group_cmd = DeclareLaunchArgument(
+        'run_move_group', default_value='True',
+    )
+    run_move_group = LaunchConfiguration('run_move_group')
+    pkg_biadapt_move_group = get_package_share_directory('biadapt_move_group')
+    move_group_launch_dir = os.path.join(pkg_biadapt_move_group, "launch")
+    run_move_group_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(move_group_launch_dir, 'move_group.launch.py')),
+        condition=IfCondition(run_move_group),
         launch_arguments={
             'use_sim_time': LaunchConfiguration('use_sim_time'),
             'debug_enable': LaunchConfiguration('debug_enable'),
@@ -120,4 +135,6 @@ def generate_launch_description():
         run_nav2_cmd,
         declare_run_moveit_cmd,
         run_moveit_cmd,
+        declare_run_move_group_cmd,
+        run_move_group_cmd,
     ])

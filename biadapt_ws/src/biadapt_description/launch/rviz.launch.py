@@ -10,7 +10,7 @@ from launch_ros.actions import Node
 def generate_launch_description():
     pkg_biadapt_desc = get_package_share_directory('biadapt_description')
     declare_use_sim_time_cmd = DeclareLaunchArgument(
-        'use_sim_time', default_value='False',
+        'use_sim_time', default_value='True',
     )
 
     node_joint_state_publisher_gui = Node(
