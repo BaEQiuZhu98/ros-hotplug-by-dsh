@@ -25,39 +25,39 @@ void DualArmPickAction::executeAction(const std::shared_ptr<GoalHandle> & goal_h
 {
     auto result = std::make_shared<Result>();
     if (goal_handle->is_canceling()) {
-        result->success = false;
-        result->message = "execute cancel";
+        result->result.success = false;
+        result->result.message = "execute cancel";
         goal_handle->canceled(result);
         return;
     }
 
     if (!task_->moveToNoTouchPose()) {
-        result->success = false;
-        result->message = "moveToNoTouchPose failed";
+        result->result.success = false;
+        result->result.message = "moveToNoTouchPose failed";
         goal_handle->abort(result);
         return;
     }
     if (!task_->openGripper()) {
-        result->success = false;
-        result->message = "openGripper failed";
+        result->result.success = false;
+        result->result.message = "openGripper failed";
         goal_handle->abort(result);
         return;
     }
     if (!task_->moveToTouchPose()) {
-        result->success = false;
-        result->message = "moveToTouchPose failed";
+        result->result.success = false;
+        result->result.message = "moveToTouchPose failed";
         goal_handle->abort(result);
         return;
     }
     if (!task_->closeGripper()) {
-        result->success = false;
-        result->message = "closeGripper failed";
+        result->result.success = false;
+        result->result.message = "closeGripper failed";
         goal_handle->abort(result);
         return;
     }
 
-    result->success = true;
-    result->message = "pick done";
+    result->result.success = true;
+    result->result.message = "pick done";
     goal_handle->succeed(result);
 }
 
@@ -70,20 +70,20 @@ void DualArmReleaseAction::executeAction(const std::shared_ptr<GoalHandle> & goa
 {
     auto result = std::make_shared<Result>();
     if (goal_handle->is_canceling()) {
-        result->success = false;
-        result->message = "execute cancel";
+        result->result.success = false;
+        result->result.message = "execute cancel";
         goal_handle->canceled(result);
         return;
     }
 
     if (!task_->openGripper()) {
-        result->success = false;
-        result->message = "openGripper failed";
+        result->result.success = false;
+        result->result.message = "openGripper failed";
         goal_handle->abort(result);
         return;
     }
-    result->success = true;
-    result->message = "release done";
+    result->result.success = true;
+    result->result.message = "release done";
     goal_handle->succeed(result);
 }
 
@@ -96,26 +96,26 @@ void DualArmResetAction::executeAction(const std::shared_ptr<GoalHandle> & goal_
 {
     auto result = std::make_shared<Result>();
     if (goal_handle->is_canceling()) {
-        result->success = false;
-        result->message = "execute cancel";
+        result->result.success = false;
+        result->result.message = "execute cancel";
         goal_handle->canceled(result);
         return;
     }
 
     if (!task_->moveToNoTouchPose()) {
-        result->success = false;
-        result->message = "moveToNoTouchPose failed";
+        result->result.success = false;
+        result->result.message = "moveToNoTouchPose failed";
         goal_handle->abort(result);
         return;
     }
     if (!task_->moveToHome()) {
-        result->success = false;
-        result->message = "moveToHome failed";
+        result->result.success = false;
+        result->result.message = "moveToHome failed";
         goal_handle->abort(result);
         return;
     }
-    result->success = true;
-    result->message = "reset done";
+    result->result.success = true;
+    result->result.message = "reset done";
     goal_handle->succeed(result);
 }
 
@@ -133,8 +133,8 @@ void DualArmVerticalAction::executeAction(const std::shared_ptr<GoalHandle> & go
     const auto goal = goal_handle->get_goal();
     auto result = std::make_shared<Result>();
     if (goal_handle->is_canceling()) {
-        result->success = false;
-        result->message = "execute cancel";
+        result->result.success = false;
+        result->result.message = "execute cancel";
         goal_handle->canceled(result);
         return;
     }
@@ -142,14 +142,14 @@ void DualArmVerticalAction::executeAction(const std::shared_ptr<GoalHandle> & go
     bool isUp = goal->direction == "up";
     bool res = isUp ? task_->moveDualLift() : task_->moveDualLower();
     if (!res) {
-        result->success = false;
-        result->message = isUp ? "moveDualLift failed" : "moveDualLower failed";
+        result->result.success = false;
+        result->result.message = isUp ? "moveDualLift failed" : "moveDualLower failed";
         goal_handle->abort(result);
         return;
     }
 
-    result->success = true;
-    result->message = "vertical done";
+    result->result.success = true;
+    result->result.message = "vertical done";
     goal_handle->succeed(result);
 }
 
@@ -166,15 +166,15 @@ void WaitAction::executeAction(const std::shared_ptr<GoalHandle> & goal_handle)
 {
     auto result = std::make_shared<Result>();
     if (goal_handle->is_canceling()) {
-        result->success = false;
-        result->message = "execute cancel";
+        result->result.success = false;
+        result->result.message = "execute cancel";
         goal_handle->canceled(result);
         return;
     }
 
     std::this_thread::sleep_for(std::chrono::duration<double>(goal_handle->get_goal()->time));
-    result->success = true;
-    result->message = "wait done";
+    result->result.success = true;
+    result->result.message = "wait done";
     goal_handle->succeed(result);
     return;
 }
@@ -189,14 +189,14 @@ void NavigateToPoseAction::executeAction(const std::shared_ptr<GoalHandle> & goa
     // 先打桩实现
     auto result = std::make_shared<Result>();
     if (goal_handle->is_canceling()) {
-        result->success = false;
-        result->message = "execute cancel";
+        result->result.success = false;
+        result->result.message = "execute cancel";
         goal_handle->canceled(result);
         return;
     }
 
-    result->success = true;
-    result->message = "stub done";
+    result->result.success = true;
+    result->result.message = "stub done";
     goal_handle->succeed(result);
     return;
 }
@@ -215,14 +215,14 @@ void SingleArmPickAction::executeAction(const std::shared_ptr<GoalHandle> & goal
     // 先打桩实现
     auto result = std::make_shared<Result>();
     if (goal_handle->is_canceling()) {
-        result->success = false;
-        result->message = "execute cancel";
+        result->result.success = false;
+        result->result.message = "execute cancel";
         goal_handle->canceled(result);
         return;
     }
 
-    result->success = true;
-    result->message = "stub done";
+    result->result.success = true;
+    result->result.message = "stub done";
     goal_handle->succeed(result);
     return;
 }

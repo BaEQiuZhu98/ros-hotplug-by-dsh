@@ -1,0 +1,5 @@
+string skill_name
+bool enabled
+---
+bool success
+string message

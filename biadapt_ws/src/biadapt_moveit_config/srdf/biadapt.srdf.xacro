@@ -14,7 +14,7 @@
         prefix="left"
         state_name="no_touch"
         group="left_arm_group"
-        values="${[4.65, -1, 1, -1.6, -1.6, 0.1]}" />
+        values="${[4.65, -0.73, 1, -1.60, -1.60, 0.10]}" />
     <xacro:arm_state
         prefix="left"
         state_name="touch"
@@ -38,7 +38,7 @@
         prefix="right"
         state_name="no_touch"
         group="right_arm_group"
-        values="${[-1.5, -1.5, -1.5, -0.5, 1.6, 0]}" />
+        values="${[-1.5, -2.29, -1.5, -0.5, 1.6, 0]}" />
     <xacro:arm_state
         prefix="right"
         state_name="touch"

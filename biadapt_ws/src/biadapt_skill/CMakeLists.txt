@@ -29,14 +29,32 @@ install(DIRECTORY
   DESTINATION share/${PROJECT_NAME}/
 )
 
-rosidl_generate_interfaces(${PROJECT_NAME}
+set(action_files
   "action/DualArmPick.action"
   "action/DualArmRelease.action"
   "action/DualArmReset.action"
   "action/DualArmVertical.action"
+  "action/ExecuteSkillSeq.action"
   "action/NavigateToPose.action"
   "action/SingleArmPick.action"
   "action/Wait.action"
+)
+
+set(srv_files
+  "srv/ConfigSkill.srv"
+)
+
+set(msg_files
+  "msg/SkillContract.msg"
+  "msg/SkillResult.msg"
+  "msg/SkillSet.msg"
+  "msg/SkillStep.msg"
+)
+
+rosidl_generate_interfaces(${PROJECT_NAME}
+  ${action_files}
+  ${srv_files}
+  ${msg_files}
   DEPENDENCIES action_msgs builtin_interfaces
 )
 

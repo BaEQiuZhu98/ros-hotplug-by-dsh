@@ -1,0 +1,2 @@
+string skill_name
+string params_json

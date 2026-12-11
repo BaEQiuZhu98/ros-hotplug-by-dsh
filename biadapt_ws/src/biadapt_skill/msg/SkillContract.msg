@@ -1,0 +1,9 @@
+string name
+string description
+string action
+string action_type
+string[] depends
+string params_json
+string[] preconditions
+string[] effects
+bool cancel

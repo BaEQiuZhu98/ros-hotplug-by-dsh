@@ -2,7 +2,8 @@ skills:
   navigate_to_pose:
     description: 导航到指定位置
     action: /navigate_to_pose
-    depends_arms: []
+    action_type: biadapt_skill/action/NavigateToPose
+    depends: []
     params:
       target:
         type: string
@@ -17,7 +18,8 @@ skills:
   dual_arm_pick:
     description: 双臂夹取物体
     action: /dual_arm_pick
-    depends_arms: [left, right]
+    action_type: biadapt_skill/action/DualArmPick
+    depends: [left_arm, right_arm]
     params:
       object:
         type: string
@@ -33,7 +35,8 @@ skills:
   dual_arm_vertical:
     description: 双臂垂直移动
     action: /dual_arm_vertical
-    depends_arms: [left, right]
+    action_type: biadapt_skill/action/DualArmVertical
+    depends: [left_arm, right_arm]
     params:
       direction:
         type: string
@@ -49,22 +52,24 @@ skills:
   dual_arm_release:
     description: 双臂松开物体
     action: /dual_arm_release
-    depends_arms: [left, right]
+    action_type: biadapt_skill/action/DualArmRelease
+    depends: [left_arm, right_arm]
     params: {}
-    preconditions:
-      - holding_object
+    preconditions: []
     effects:
-      - released
+      - released_object
     cancel: true
 
   dual_arm_reset:
     description: 双臂复位到安全收拢位姿
     action: /dual_arm_reset
-    depends_arms: [left, right]
+    action_type: biadapt_skill/action/DualArmReset
+    depends: [left_arm, right_arm]
     params: {}
     preconditions:
       - left_arm_controller_active
       - right_arm_controller_active
+      - released_object
     effects:
       - at_home
     cancel: true
@@ -72,7 +77,8 @@ skills:
   wait:
     description: 等待指定时长
     action: /wait
-    depends_arms: []
+    action_type: biadapt_skill/action/Wait
+    depends: []
     params:
       duration:
         type: double
@@ -86,7 +92,8 @@ skills:
   single_arm_pick:
     description: 单手夹取组合物体把手
     action: /single_arm_pick
-    depends_arms: [right]
+    action_type: biadapt_skill/action/SingleArmPick
+    depends: [right_arm]
     params:
       object:
         type: string

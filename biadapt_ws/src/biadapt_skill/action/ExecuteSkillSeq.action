@@ -1,0 +1,9 @@
+SkillStep[] steps          # Goal
+---
+bool success
+int32 failed_index
+string failed_skill
+string failed_reason
+---
+int32 current_index
+string current_skill

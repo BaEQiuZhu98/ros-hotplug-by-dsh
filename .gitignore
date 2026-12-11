@@ -6,3 +6,4 @@ install
 log
 *tmp*
 *TMP*
+__pycache__
