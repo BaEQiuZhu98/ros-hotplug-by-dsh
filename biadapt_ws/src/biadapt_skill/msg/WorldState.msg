@@ -1,0 +1,4 @@
+int32 OBJ_INIT = 0
+int32 OBJ_REACHABLE = 1
+int32 OBJ_HANDLING = 2
+int32 obj_state

@@ -240,3 +240,10 @@
 - 备选项：CollisionObject + seed；不做 CollisionObject（固定位姿示教 + 允许接触），不固定 seed（plan 缓存 + execute）。
 - 决定：不做 CollisionObject；不固定 OMPL seed。技能执行用 `setNamedTarget` 固定位姿示教（夹取时允许接触），轨迹可复现靠「plan 一次、缓存、重复 execute」。
 - 后果：阶段 4 技能执行不依赖场景碰撞体（夹取时允许接触，规避包围盒阻碍）；可复现靠 plan 缓存，不依赖 seed；阶段 7 评测前若需要轨迹一致，用 plan 缓存或多次统计。CollisionObject 留作「静态障碍防撞」的后续扩展。
+
+### D38 LLM 供应商定 DeepSeek，规划器接口与供应商解耦
+
+- 背景：D34 要求 4.3 拍板 LLM 供应商。阶段 4 的可复现性依赖模型版本与结构化输出方式；但规划器、执行器、注册表的接口不应随供应商变化。阶段 6 要把规划器前端换成 DSH，供应商解耦是前提。
+- 备选项：OpenAI structured outputs；Anthropic tool use；DeepSeek function calling / JSON 模式；本地模型。
+- 决定：供应商用 DeepSeek（`deepseek-chat`，OpenAI 兼容 API，支持 JSON 模式 / function calling）；规划器只依赖 `LLMClient` 抽象，`DeepSeekClient` 是实现之一，`make_llm_client()` 工厂按 `provider` 创建；`provider`、`model`、`base_url` 由配置注入，`api_key` 从环境变量 `DEEPSEEK_API_KEY` 读取，不进仓库。
+- 后果：DeepSeek API 变更只影响 `DeepSeekClient`；阶段 6 换 DSH 时新增 `DSHClient(LLMClient)` 或替换工厂，规划器/执行器/注册表不动；换供应商只改配置与工厂，不改规划器逻辑。

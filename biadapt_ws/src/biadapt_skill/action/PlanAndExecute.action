@@ -1,0 +1,16 @@
+# Goal（输入）
+string instruction          # 自然语言指令
+string context_json         # 故障信息/世界状态/约束，可空
+---
+# Result（结束时返回）
+bool success
+string message
+SkillStep[] steps           # 生成的序列（复盘/重规划用）
+int32 failed_index          # 哪一步失败
+string failed_skill         # 哪个技能失败
+---
+# Feedback（执行中进度，可留空）
+string phase                # planning / retrying / executing
+int32 retry_count
+int32 current_index         # 执行步骤（阶段 5 的「N 步」）
+string current_skill

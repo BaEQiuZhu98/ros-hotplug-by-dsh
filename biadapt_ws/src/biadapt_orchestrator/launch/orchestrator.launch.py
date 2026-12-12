@@ -23,7 +23,14 @@ def generate_launch_description():
         output="screen",
     )
 
+    planner_node = Node(
+        package="biadapt_orchestrator",
+        executable="planner",
+        output="screen",
+    )
+
     return LaunchDescription([
         executor_node,
         registry_node,
+        planner_node,
     ])

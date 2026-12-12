@@ -36,6 +36,7 @@ set(action_files
   "action/DualArmVertical.action"
   "action/ExecuteSkillSeq.action"
   "action/NavigateToPose.action"
+  "action/PlanAndExecute.action"
   "action/SingleArmPick.action"
   "action/Wait.action"
 )
@@ -49,6 +50,7 @@ set(msg_files
   "msg/SkillResult.msg"
   "msg/SkillSet.msg"
   "msg/SkillStep.msg"
+  "msg/WorldState.msg"
 )
 
 rosidl_generate_interfaces(${PROJECT_NAME}
