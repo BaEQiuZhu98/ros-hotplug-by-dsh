@@ -155,8 +155,8 @@ void DualArmVerticalAction::executeAction(const std::shared_ptr<GoalHandle> & go
 
 bool WaitAction::validateGoal(const std::shared_ptr<const Goal>& goal)
 {
-    if (goal->time > 10 || goal->time < 0) {
-        RCLCPP_ERROR(LOGGER, "time %f is exceed", goal->time);
+    if (goal->duration > 10 || goal->duration < 0) {
+        RCLCPP_ERROR(LOGGER, "duration %f is exceed", goal->duration);
         return false;
     }
     return true;
@@ -172,7 +172,7 @@ void WaitAction::executeAction(const std::shared_ptr<GoalHandle> & goal_handle)
         return;
     }
 
-    std::this_thread::sleep_for(std::chrono::duration<double>(goal_handle->get_goal()->time));
+    std::this_thread::sleep_for(std::chrono::duration<double>(goal_handle->get_goal()->duration));
     result->result.success = true;
     result->result.message = "wait done";
     goal_handle->succeed(result);

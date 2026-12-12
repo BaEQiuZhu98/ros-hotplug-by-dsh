@@ -1,5 +1,5 @@
 # Goal（输入）
-float64 time
+float64 duration
 ---
 # Result（结束时返回）
 SkillResult result
