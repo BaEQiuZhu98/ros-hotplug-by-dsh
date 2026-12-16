@@ -49,6 +49,7 @@ class PlannerErr(Exception):
 
 
 class PlannerNode(Node):
+
     def __init__(self):
         super().__init__('planning_llm')
 

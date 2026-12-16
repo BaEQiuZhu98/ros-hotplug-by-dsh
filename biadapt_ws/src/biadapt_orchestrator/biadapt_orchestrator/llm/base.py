@@ -10,12 +10,14 @@ class LLMError(Exception):
 
 
 class LLMTimeoutError(LLMError):
+
     def __init__(self, message: str, *, attempts: int = 0) -> None:
         super().__init__(message)
         self.attempts = attempts
 
 
 class LLMParseError(LLMError):
+
     def __init__(self, message: str, *, raw_content: str = '') -> None:
         super().__init__(message)
         self.raw_content = raw_content
@@ -56,6 +58,7 @@ class LLMConfig:
 
 
 class LLMClient(ABC):
+
     @abstractmethod
     def plan(self, messages: list[dict], schema: dict) -> dict:
         """Plan a skill sequence from messages and a JSON schema."""

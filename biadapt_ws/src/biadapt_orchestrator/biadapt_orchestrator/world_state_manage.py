@@ -8,6 +8,7 @@ from . import contract_loader as Loader
 
 
 class WorldStateManage:
+
     def __init__(self, node: Node, worldStateIsPub: bool):
         self.obj_state = WorldState.OBJ_INIT
         self.node = node

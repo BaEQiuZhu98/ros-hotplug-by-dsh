@@ -9,6 +9,7 @@ from .world_state_manage import WorldStateManage
 
 
 class SkillManage:
+
     def __init__(self, node: Node, world_state: WorldStateManage):
         self.node_ = node
 

@@ -13,6 +13,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class DeepSeekClient(LLMClient):
+
     def __init__(self, config: LLMConfig) -> None:
         if config.provider != 'deepseek':
             raise LLMError(f'DeepSeekClient not suppott provider : {config.provider}')

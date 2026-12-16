@@ -8,6 +8,7 @@ from . import contract_loader as Loader
 
 
 class RegistryNode(Node):
+
     def __init__(self):
         super().__init__('skill_registry')
         self.prefix = Loader.normalize_internal_prefix(self)

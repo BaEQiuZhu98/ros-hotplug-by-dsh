@@ -20,6 +20,7 @@ from .world_state_manage import WorldStateManage
 
 
 class ExecutorNode(Node):
+
     def __init__(self):
         super().__init__('skill_executor')
         self.world_state_manage = WorldStateManage(self, worldStateIsPub=True)
