@@ -1,6 +1,7 @@
 name: ros2
 
 on:
+  workflow_dispatch:
   push:
   pull_request:
 
@@ -24,6 +25,10 @@ jobs:
             ros-jazzy-ament-pep257 \
             ros-jazzy-ament-copyright \
             ros-jazzy-ament-cmake-pytest \
+            ros-jazzy-action-msgs \
+            ros-jazzy-ament-index-python \
+            ros-jazzy-controller-manager-msgs \
+            ros-jazzy-lifecycle-msgs \
             ros-jazzy-ros-gz \
             ros-jazzy-moveit-configs-utils \
             ros-jazzy-moveit-ros-planning-interface
@@ -39,13 +44,36 @@ jobs:
           source /opt/ros/jazzy/setup.bash
           colcon build --base-paths biadapt_ws/src \
             --event-handlers console_direct+
-      - name: Lint and pure-logic tests
+      - name: Lint
         shell: bash
         run: |
           source /opt/ros/jazzy/setup.bash
           source install/setup.bash
-          colcon test --packages-select biadapt_orchestrator biadapt_skill \
-            --event-handlers console_direct+
-          colcon test-result --verbose
+          cd biadapt_ws/src/biadapt_orchestrator
+          python3 -m flake8 \
+            --config /opt/ros/jazzy/lib/python3.12/site-packages/ament_flake8/configuration/ament_flake8.ini \
+            --jobs=1 biadapt_orchestrator launch setup.py test
+          ament_pep257 .
+          cd ../biadapt_skill
+          python3 -m flake8 \
+            --config /opt/ros/jazzy/lib/python3.12/site-packages/ament_flake8/configuration/ament_flake8.ini \
+            --jobs=1 test
+          ament_pep257 test
+      - name: Functional tests
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          cd biadapt_ws/src/biadapt_orchestrator
+          python3 -m pytest -q \
+            test/test_contract_loader.py \
+            test/test_skill_manage.py \
+            test/test_planner_validation.py \
+            test/test_executor_state.py \
+            test/test_llm_replay.py \
+            test/test_llm_metadata.py \
+            test/test_run_metadata.py
+          cd ../biadapt_skill
+          python3 -m pytest -q test/test_action_metadata.py
       - name: Truth isolation and documentation checks
         run: python3 -m unittest discover -s tests -p "test_*.py"
