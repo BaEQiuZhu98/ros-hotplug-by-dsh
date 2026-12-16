@@ -23,6 +23,7 @@ jobs:
             ros-jazzy-ament-flake8 \
             ros-jazzy-ament-pep257 \
             ros-jazzy-ament-copyright \
+            ros-jazzy-ament-cmake-pytest \
             ros-jazzy-ros-gz \
             ros-jazzy-moveit-configs-utils \
             ros-jazzy-moveit-ros-planning-interface

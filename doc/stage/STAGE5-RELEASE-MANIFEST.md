@@ -6,12 +6,12 @@
 
 | 项 | 值 |
 |---|---|
-| git commit | `b45a8cdcd434e73e707fa015e7d878f2915980ec` |
+| git commit | `b6ad0f63780f424fb042c6051327590bea641916` |
 | 分支 | `BiAdapt` |
-| 工作树说明 | 5.2A 新增和修改的文件尚未提交；运行归档同时记录 `source_tree_sha256`，正式发布前以提交后的 sha 重新生成本清单 |
+| 工作树说明 | 5.2A 代码已提交到 `b6ad0f6`；本清单和证据文档的后续修订尚未提交；运行归档同时记录 `source_tree_sha256` |
 | 归档根目录 | `.myfile/Archive` |
 | 固定基线入口 | `scripts/stage4_run.py` |
-| 当前源树哈希 | `0a051a35094ceec1b000b331e7c74bba751c50c9ab82c3c10f667795733408ca` |
+| 当前源树哈希 | `e66cec49c9dd8d997df0249d4494b4f3cb643e51040260c2ba741872163314fe` |
 | 构建命令 | `colcon build --packages-select biadapt_skill biadapt_description biadapt_moveit_config biadapt_move_group biadapt_orchestrator` |
 
 ## 2. 运行环境
@@ -44,10 +44,10 @@
 | 项 | 文件 |
 |---|---|
 | 5.2A 运行证据 | `doc/stage/STAGE5-5.2A-EVIDENCE.md` |
-| A 档单次运行 | `.myfile/Archive/s5-stage4-20261216T073002Z-c1fff7/` |
-| B 档单次运行 | `.myfile/Archive/s5-stage4-20261216T072908Z-6b2f04/` |
-| A 档批量运行 | `.myfile/Archive/s5-batch-20261216T081642Z-01-090d2d/`、`s5-batch-20261216T081642Z-02-b4c64d/` |
-| 批量汇总 | `.myfile/Archive/batch-20261216T081642Z.yaml` |
+| A 档单次运行 | `.myfile/Archive/s5-stage4-20261216T073002Z-c1fff7/`（旧提交）、`.myfile/Archive/s5-batch-20261216T082445Z-02-dbe29c/`（当前提交） |
+| B 档单次运行 | `.myfile/Archive/s5-stage4-20261216T082701Z-7d585c/` |
+| A 档批量运行 | `.myfile/Archive/s5-batch-20261216T082445Z-01-eb88ca/`、`s5-batch-20261216T082445Z-02-dbe29c/` |
+| 批量汇总 | `.myfile/Archive/batch-20261216T082445Z.yaml` |
 | 本地测试证据 | `.myfile/Archive/test-evidence-20261216T081921Z/` |
 | 真值隔离静态检查 | `tests/test_truth_isolation.py` |
 | CI | `.github/workflows/ros2.yml`、`.github/workflows/agent-docs.yml` |

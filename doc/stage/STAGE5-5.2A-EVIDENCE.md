@@ -43,12 +43,13 @@ python3 scripts/stage4_run.py --tier A
 python3 scripts/stage4_run.py --repeat 2 --tier A
 ```
 
-批量汇总为 `.myfile/Archive/batch-20261216T081642Z.yaml`。两次独立运行的目录为：
+批量汇总为 `.myfile/Archive/batch-20261216T082445Z.yaml`，两个子运行的 `git_sha` 为 `b6ad0f6`，`source_tree_sha256` 为 `e66cec49...`。两次独立运行的目录为：
 
-- `.myfile/Archive/s5-batch-20261216T081642Z-01-090d2d/`：`status=failure`，失败在 `dual_arm_pick` 的 `openGripper` 等待，写入 `failure.json`。
-- `.myfile/Archive/s5-batch-20261216T081642Z-02-b4c64d/`：`status=success`，完成 8 步，写入 `results.json`。
+- `.myfile/Archive/s5-batch-20261216T082445Z-01-eb88ca/`：`status=failure`，失败在 `dual_arm_pick` 的 `openGripper` 等待，写入 `failure.json`。
+- `.myfile/Archive/s5-batch-20261216T082445Z-02-dbe29c/`：`status=success`，完成 8 步，写入 `results.json`。
+- `.myfile/Archive/s5-stage4-20261216T082701Z-7d585c/`：当前提交下的 B 档单次运行，`status=success`。
 
-运行前预检写入 `preflight.yaml`；运行使用新启动的运行栈作为重置，检查必需文件和残留运行时节点。旧批次中残留节点导致的无效运行保存在 `s5-batch-20261216T081523Z-*`，带 `invalid.json`。新一次批量首次运行遇到 openGripper 超时，说明固定基线的接触/夹持等待仍有 D49 相关波动，不能把一次成功当作稳定夹持证据。
+运行前预检写入 `preflight.yaml`；运行使用新启动的运行栈作为重置，检查必需文件和残留运行时节点。旧批次中残留节点导致的无效运行保存在 `s5-batch-20261216T081523Z-*`，带 `invalid.json`。当前提交下批量首次运行仍遇到 openGripper 超时，说明固定基线的接触/夹持等待仍有 D49 相关波动，不能把一次成功当作稳定夹持证据。
 
 ## 2. 对 5.1 失败的复核结论
 
