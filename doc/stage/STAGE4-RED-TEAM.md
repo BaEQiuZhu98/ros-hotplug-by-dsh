@@ -26,7 +26,7 @@
 4. **4.1 的多项输出/验收未达成，但任务已标「已完成」。** plan 缓存未实现（`biadapt_arm_task.cpp:84-151` 每次重新 plan）、effort 未配置化（`biadapt_arm_task.cpp:191/201` 仍硬编码 ±0.2）、FJT 结果等待没有超时（`biadapt_arm_task.cpp:117-121`），而 `4.1.md:54` 的验收第 7 条、`4.1.md:88-90` 的输出项仍写在这些能力上；`TASKS.md:40` 已标完成。
 5. **阶段门自身未闭环。** `STAGE4-GATE.md:76-82` 的 5 道闭卷题没有答案，`STAGE4-GATE.md:88-94` 的 5 项通过条件全部未勾选，4.4 却在 `TASKS.md:43` 标「已完成」。按 `ANSWER-REVIEW.md:48` 的阶段门条件，当前不能判阶段 4 通过。
 
-方向性能力未被否定：五份契约的骨架已落地；`/skill_set`、`/world_state` 的 transient local QoS 在代码中一致；嵌套 `SkillResult` 的读取路径正确；`Wait.duration` 与 yaml 一致；多段完整「自然语言 → 规划 → 执行」成功（4.3 一次、4.4 前两段）；API key 只从环境变量读取且未进仓库；未发现把阶段 5 的残差检测或故障重规划做进阶段 4 的超范围实现。因此判「补充后重审」，不判「不通过」。
+方向性能力未被否定：五份契约的骨架已落地；`/skill_set`、`/world_state` 的 transient local QoS 在代码中一致；嵌套 `SkillResult` 的读取路径正确；`Wait.duration` 与 yaml 一致；多段完整「自然语言 → 规划 → 执行」成功（4.3 一次、4.4 前两段）；API key 只从环境变量读取且未进仓库；未发现把阶段 6 的残差检测或故障重规划做进阶段 4 的超范围实现。因此判「补充后重审」，不判「不通过」。
 
 前置条件：若 4.4 第三次运行的失败不能定位并修复、且不能用三次连续成功重跑并完整归档，则 4.4 验收转为「不通过」，阶段 4 不能关门。
 
@@ -161,7 +161,7 @@
 
 **判断**
 
-同一物理对象有两个名字，且两个名字分别对应「双臂」和「单臂」技能；LLM 在两者之间选择时，名字不表达物体身份，只表达技能。这会让「对象不匹配」的错误看起来像「技能选择」错误，阶段 5 的故障移除也会受影响。
+同一物理对象有两个名字，且两个名字分别对应「双臂」和「单臂」技能；LLM 在两者之间选择时，名字不表达物体身份，只表达技能。这会让「对象不匹配」的错误看起来像「技能选择」错误，阶段 6 的故障移除也会受影响。
 
 **修复方向**
 
@@ -249,11 +249,11 @@
 
 **判断**
 
-注册表是「可用技能」的唯一来源（4.2 输出第 1 条），但它宣告了一个没有服务端的技能。执行器的 `wait_for_server(5)` 只能把失败推迟 5 s，不能阻止 LLM 生成它；4.3 运行已经证明这条路径会真实发生。阶段门把它归到阶段 5，但阶段 4 的「无故障」验收仍可能被它打断。
+注册表是「可用技能」的唯一来源（4.2 输出第 1 条），但它宣告了一个没有服务端的技能。执行器的 `wait_for_server(5)` 只能把失败推迟 5 s，不能阻止 LLM 生成它；4.3 运行已经证明这条路径会真实发生。阶段门把它归到阶段 5（5.6），但阶段 4 的「无故障」验收仍可能被它打断。
 
 **修复方向**
 
-1. 在 `biadapt_move_group.cpp` 的 `main` 中实例化 `SingleArmPickAction`（哪怕仍是打桩），或从 yaml/注册表中移除 `single_arm_pick`，阶段 5 再加回。
+1. 在 `biadapt_move_group.cpp` 的 `main` 中实例化 `SingleArmPickAction`（哪怕仍是打桩），或从 yaml/注册表中移除 `single_arm_pick`，阶段 5（5.6）再加回。
 2. 注册表启动时对每个契约做 action server 可用性检查，把「契约存在但服务端不存在」作为错误日志或健康状态，而不是静默发布。
 3. 在 4.3/4.4 的验收中明确「打桩技能只验证接口，不验证物理」，避免把 `stub done` 当成能力。
 
@@ -273,7 +273,7 @@
 
 1. 二选一：把 `_validate_steps` 的前置检查删除，交给执行器；或保留并修改 4.3 文档为「三层校验」，同时把「规划时快照/持续动态」的语义写清。
 2. `WorldState.msg` 补 `held_object`/`at_home`，或把文档字段改成实际的 `obj_state`；不要保留两套命名。
-3. 如果规划器确实不订阅物体位姿，把 4.3 文档的输入清单改为实际订阅的三个 topic；把「物体位姿」归到阶段 5 的残差检测。
+3. 如果规划器确实不订阅物体位姿，把 4.3 文档的输入清单改为实际订阅的三个 topic；把「物体位姿」归到阶段 6 的残差检测。
 
 ### P2（接口）
 
@@ -297,7 +297,7 @@
 - `SkillExecutor` 的退出条件已修正为 `!running_ && queue_.empty()`（`biadapt_skill_action_utils.hpp:60`），4.1 评审的 N-01 已闭环；`main` 在 `spin` 返回后显式 `executor.stop()`（`biadapt_move_group.cpp:25-26`），不会再在 action 析构后访问 worker。
 - 规划器对 `PlanAndExecute` 的 busy 分支、执行器对 `ExecuteSkillSeq` 的 busy 分支都返回 `success=False`，不会并发执行两条序列（`planner_node.py:68-73`、`executor_node.py:33-38`）。
 - API key 只从 `DEEPSEEK_API_KEY` 读取（`llm/base.py:36-40`、`planner.yaml:9`）；`LLMConfig.api_key` 设置 `repr=False`；仓库与 git 历史中没有 `sk-` 密钥（`git log -S "sk-"` 只命中 `task-constructor` 文本）。这一项通过。
-- 未发现残差检测、故障注入或执行失败后重规划的实现；阶段 5 的功能没有混入阶段 4。
+- 未发现残差检测、故障注入或执行失败后重规划的实现；阶段 6 的功能没有混入阶段 4。
 
 ### P0-2 取消不可用（同上）
 
@@ -381,9 +381,9 @@ LLM 超时/非 JSON/429 是阶段 4 的正常外部失败，不应让规划器�
 
 ### 未发现超范围实现
 
-- 全仓搜索 `residual`、`残差`、`fault`、`故障注入`，阶段 4 代码中没有残差检测、故障注入、执行失败后重规划的实现；`grep` 只命中 `4.3.md` 的「阶段 5 加残差修正」文字与 `llm/` 的 `base` 文件名。
-- `_on_exec_result`（`planner_node.py:178-186`）在执行失败时只 `_abort`，不重规划；这是阶段 4「无故障」的正确边界，阶段 5 才需要重规划。
-- `PlanAndExecute` 的 `context_json`/`failed_index`/`failed_skill` 是为阶段 5/6 预留的接口字段（`PlanAndExecute.action:3/9-10`），没有对应的故障逻辑；这属于接口设计，不是超范围功能。
+- 全仓搜索 `residual`、`残差`、`fault`、`故障注入`，阶段 4 代码中没有残差检测、故障注入、执行失败后重规划的实现；`grep` 只命中 `4.3.md` 的「阶段 6 加残差修正」文字与 `llm/` 的 `base` 文件名。
+- `_on_exec_result`（`planner_node.py:178-186`）在执行失败时只 `_abort`，不重规划；这是阶段 4「无故障」的正确边界，阶段 6 才需要重规划。
+- `PlanAndExecute` 的 `context_json`/`failed_index`/`failed_skill` 是为阶段 6/7 预留的接口字段（`PlanAndExecute.action:3/9-10`），没有对应的故障逻辑；这属于接口设计，不是超范围功能。
 - D30 把「搬到 B 台」改为「举高放下」，D36 把关键路径收敛为单物体 + `setNamedTarget`；4.4 的运行确实是「举高/降低」而不是跨台搬运，与 D30 一致。
 - `dual_arm_pick` 的 `setNamedTarget` 路径没有引入 IK 关键路径；D36 的「多物体 + setPoseTarget 为可选进阶」没有压阶段 4 验收，符合范围。
 
@@ -393,14 +393,14 @@ LLM 超时/非 JSON/429 是阶段 4 的正常外部失败，不应让规划器�
 2. **4.2 验收第 5 条「取消」没有实测。** 见 P0-2/P1-8。
 3. **4.3 验收第 4 条「≥3 次」在 4.3 内没有归档。** 4.3 的 `runs.md` 只有 1 次成功 + 1 次重试失败（`runs.md:540-625`）；4.3 复核用「已多次测试，不重复归档」放行，但 4.4 的第三次失败说明「多次」并没有全部成功。
 4. **4.4 验收第 2 条「恢复后重新包含 wait」只在计划层成立。** 11:32 会话的「恢复」计划确实包含 `wait 1.0/2.0`（`runs.md:994-1006`），但执行在第一个 `vertical up` 就失败；这一条按「输出」可以算成立，按「执行成功」不成立，归档没有区分两者。
-5. **4.3 验收第 5 条「禁用 dual_arm_pick 后重规划」没有按原对象测。** 4.4 禁用的是 `wait`（`runs.md:779-795`），不是 `dual_arm_pick`；4.3 的「dual_arm_pick → single_arm_pick」被整体推到阶段 5（`4.3.md:54`）。「技能移除」机制本身验证过，但 4.3 指定的对象没有覆盖。
+5. **4.3 验收第 5 条「禁用 dual_arm_pick 后重规划」没有按原对象测。** 4.4 禁用的是 `wait`（`runs.md:779-795`），不是 `dual_arm_pick`；4.3 的「dual_arm_pick → single_arm_pick」故障切换验证推到阶段 6（单臂正常实现归阶段 5）（`4.3.md:54`）。「技能移除」机制本身验证过，但 4.3 指定的对象没有覆盖。
 6. **4.1 的多项验收在「技术债接受」后仍被算作完成。** plan 缓存（`4.1.md:54`）、effort 限幅（`4.1.md:88`）、FJT 超时（`4.1.md:90`）、`use_sim_time`（`4.1.md:55`）、七个技能独立触发（`4.1.md:48`）均未达成；4.1 最终复核以「接受/记录」关闭，`TASKS.md:40` 标完成。按 `ANSWER-REVIEW.md:9` 的「任一不满足即不通过」，4.1 的「已完成」至少应改为「有条件完成」，并在阶段门前提检查中列为不稳定项。
 
 ### 阶段门自身
 
 - `STAGE4-GATE.md:76-82` 的 5 道闭卷题只有题目，没有答案；`STAGE4-GATE.md:88-94` 的 5 项通过条件全部未勾选。`STAGE4-GATE.md:84-86` 写「待红队 subagent 评审后写入」，本文件是红队输入，不是阶段门完成。
-- `STAGE4-GATE.md:58` 写「阶段 5 硬前提有 3 项不满足，均有归属，不阻塞阶段 4 关门」；其中 `single_arm_pick action server` 已经在阶段 4 的 4.3 运行中造成真实失败（`runs.md:624-625`），把它完全归到阶段 5 会让阶段 4 的「无故障」验收保留一个已知会失败的技能。归属可以保留，但阶段 4 的 `/skill_set` 不应继续宣告它可用。
-- `STAGE4-GATE.md:67` 的技术债写「`released_object` → `OBJ_INIT`（应为 `OBJ_REACHABLE`）」，与代码 `skill_manage.py:86-87` 的 `released_object → OBJ_REACHABLE` 相反；这条债的现状描述错误，阶段 5 若按它修会改错方向。真实问题是 `released_object` 前置条件是 stub、`move_away_object` 无 handler、`navigate` 可重置 HANDLING。
+- `STAGE4-GATE.md:58` 写「阶段 5 与阶段 6 的硬前提有 3 项不满足……均不阻塞阶段 4 关门」；其中 `single_arm_pick action server` 已经在阶段 4 的 4.3 运行中造成真实失败（`runs.md:624-625`），把它完全归到阶段 5（5.6）会让阶段 4 的「无故障」验收保留一个已知会失败的技能。归属可以保留，但阶段 4 的 `/skill_set` 不应继续宣告它可用。
+- `STAGE4-GATE.md:67` 的技术债写「`released_object` → `OBJ_INIT`（应为 `OBJ_REACHABLE`）」，与代码 `skill_manage.py:86-87` 的 `released_object → OBJ_REACHABLE` 相反；这条债的现状描述错误，阶段 5（5.3）若按它修会改错方向。真实问题是 `released_object` 前置条件是 stub、`move_away_object` 无 handler、`navigate` 可重置 HANDLING。
 - `TASKS.md:41-43` 的 4.2/4.3/4.4 全部「已完成」，与 4.4 的失败、4.2 的 cancel 缺测、4.3 的 `single_arm_pick` 失败不一致。任务状态是唯一事实源（`TASKS.md:3`），当前状态不能作为阶段门通过依据。
 
 ---
@@ -461,7 +461,7 @@ LLM 超时/非 JSON/429 是阶段 4 的正常外部失败，不应让规划器�
 - **阶段门闭卷 5 题**：`STAGE4-GATE.md:76-82` 只有题目，没有答案；Q&A 记录里也没有这 5 题。
 - **4.4 的同一会话连续性**：`runs.md` 的 4.4 三段来自 11:24 与 11:32 两次会话；没有一次会话内完整的三段记录。
 - **`/controller_manager/activity` 的 publisher QoS**：订阅端是 transient local，运行日志显示列表被填充；publisher 在 ros2_control 二进制内，本仓库没有配置可逐行核对。
-- **`single_arm_pick` 的物理实现**：C++ 是 `stub done`，没有夹取动作；阶段 5 的「单手夹把手」没有阶段 4 证据。
+- **`single_arm_pick` 的物理实现**：C++ 是 `stub done`，没有夹取动作；阶段 5（5.6）的「单臂夹把手」没有阶段 4 证据。
 
 ---
 

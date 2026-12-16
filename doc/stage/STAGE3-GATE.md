@@ -24,14 +24,14 @@
 
 - RTF 掉帧的量化阈值是多少？
 - effort 夹爪的「真正到位」如何判断？
-- 阶段 5 单手夹把手的稳定性前置条件？
+- 阶段 5（5.6）单臂夹把手的稳定性前置条件？
 - MoveIt2 的 MTC 与状态机选型边界？
 
 ## 1. 能力盘点
 
 | 能力 | 载体 | 复用场景 |
 |---|---|---|
-| IK 可达性分析 | pick_ik（本机无 ur_kinematics） | 阶段 5 单手抓取 |
+| IK 可达性分析 | pick_ik（本机无 ur_kinematics） | 阶段 5（5.6）单臂抓取 |
 | MoveIt2 双臂配置 | biadapt_moveit_config（SRDF / kinematics / ompl） | 阶段 4、5 |
 | 夹爪 effort 力控 | 4 个 finger publisher | 阶段 4、5 |
 | MoveGroup 状态机 | biadapt_move_group（到位 / 夹取 / 上移 / 下移 / 复位） | 阶段 4 技能原语 |
@@ -66,9 +66,9 @@
 | 世界还原 + 地图重建（障碍墙还原、桌子回原位、maps 更新） | 阶段 4 场景与阶段 3 不一致 | 阶段 4 启动时 |
 | group_state 名硬编码 | 阶段 4 参数化 | 阶段 4 |
 | biadapt_mtc 源码已删，install/build 残留未清 | 环境残留，`ros2 pkg list` 仍显示 | 随时（清 install/build） |
-| 物体惯量 auto、质心约 0.0966（几何），摩擦核对未落文档 | 阶段 5 单手稳定性 | 阶段 4 前 |
+| 物体惯量 auto、质心约 0.0966（几何），摩擦核对未落文档 | 阶段 5（5.6）单臂稳定性 | 阶段 4 前 |
 | 初始位姿夹爪碰底盘（用 no_touch 规避） | 待实测澄清：init(全0) 是否自碰未验证；arm_disable_collisions 未禁用夹爪-底盘碰撞对，且 init→no_touch 规划成功倾向于非自碰 | 4.1 第一步实测 |
-| RTF 掉帧未量化（R7） | 接触仿真稳定性 | 阶段 7 |
+| RTF 掉帧未量化（R7） | 接触仿真稳定性 | 阶段 8 |
 | SRDF disable_collisions 手补（可能不全） | 碰撞误判 | 阶段 5 前 |
 | use_sim_time 分散在各节点 | 新节点易漏 | 阶段 4 launch 统一 |
 | gazebo.launch.py 写死 /tmp/biadapt_world.sdf（红队 P-4-4） | 多实例并发启动时互相覆盖，复现失败 | 随时 |
