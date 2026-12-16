@@ -1,8 +1,13 @@
 # Goal（输入）
 string direction
+string run_id
+int32 step_id
 ---
 # Result（结束时返回）
 SkillResult result
 ---
 # Feedback（执行中进度，可留空）
 string status
+string run_id
+string goal_id
+int32 step_id

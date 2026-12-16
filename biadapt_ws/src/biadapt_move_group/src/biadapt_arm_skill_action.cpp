@@ -24,6 +24,7 @@ bool DualArmPickAction::validateGoal(const std::shared_ptr<const Goal>& goal)
 void DualArmPickAction::executeAction(const std::shared_ptr<GoalHandle> & goal_handle)
 {
     auto result = std::make_shared<Result>();
+    fill_result_metadata(*result, goal_handle);
     if (goal_handle->is_canceling()) {
         result->result.success = false;
         result->result.message = "execute cancel";
@@ -69,6 +70,7 @@ bool DualArmReleaseAction::validateGoal(const std::shared_ptr<const Goal>&)
 void DualArmReleaseAction::executeAction(const std::shared_ptr<GoalHandle> & goal_handle)
 {
     auto result = std::make_shared<Result>();
+    fill_result_metadata(*result, goal_handle);
     if (goal_handle->is_canceling()) {
         result->result.success = false;
         result->result.message = "execute cancel";
@@ -95,6 +97,7 @@ bool DualArmResetAction::validateGoal(const std::shared_ptr<const Goal>&)
 void DualArmResetAction::executeAction(const std::shared_ptr<GoalHandle> & goal_handle)
 {
     auto result = std::make_shared<Result>();
+    fill_result_metadata(*result, goal_handle);
     if (goal_handle->is_canceling()) {
         result->result.success = false;
         result->result.message = "execute cancel";
@@ -132,6 +135,7 @@ void DualArmVerticalAction::executeAction(const std::shared_ptr<GoalHandle> & go
 {
     const auto goal = goal_handle->get_goal();
     auto result = std::make_shared<Result>();
+    fill_result_metadata(*result, goal_handle);
     if (goal_handle->is_canceling()) {
         result->result.success = false;
         result->result.message = "execute cancel";
@@ -165,6 +169,7 @@ bool WaitAction::validateGoal(const std::shared_ptr<const Goal>& goal)
 void WaitAction::executeAction(const std::shared_ptr<GoalHandle> & goal_handle)
 {
     auto result = std::make_shared<Result>();
+    fill_result_metadata(*result, goal_handle);
     if (goal_handle->is_canceling()) {
         result->result.success = false;
         result->result.message = "execute cancel";
@@ -188,6 +193,7 @@ void NavigateToPoseAction::executeAction(const std::shared_ptr<GoalHandle> & goa
 {
     // 先打桩实现
     auto result = std::make_shared<Result>();
+    fill_result_metadata(*result, goal_handle);
     if (goal_handle->is_canceling()) {
         result->result.success = false;
         result->result.message = "execute cancel";
@@ -214,6 +220,7 @@ void SingleArmPickAction::executeAction(const std::shared_ptr<GoalHandle> & goal
 {
     // 先打桩实现
     auto result = std::make_shared<Result>();
+    fill_result_metadata(*result, goal_handle);
     if (goal_handle->is_canceling()) {
         result->result.success = false;
         result->result.message = "execute cancel";

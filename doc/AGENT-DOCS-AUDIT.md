@@ -33,15 +33,15 @@
 
 - `doc/PLAN.md` 37 次 read、覆盖 24 个会话；`doc/TASKS.md` 31 次、23 个会话；`doc/RISKS.md` 28 次、22 个会话；`doc/ANSWER-REVIEW.md` 28 次、21 个会话；`doc/DECISIONS.md` 25 次、22 个会话。
 - `doc/tasks/TEMPLATE.md` 9 次、9 个会话；`doc/tasks/4.1.md` 12 次、6 个会话；阶段 3/4 任务卡与阶段门记录同样被反复读取。
-- `.myfile/queryAndAnswerAfterTask.md` 被 read 工具读取 34 次、覆盖 15 个会话；`.myfile/runs.md` 为 0 次 read、7 个会话通过 shell 访问，属于按需证据，不是自动上下文。
-- `.myfile/ros2-research-2026-12-14/` 的六个文件只被 1-3 个会话访问；它们是研究归档，不应被移入指令路径。
+- `.myfile/queryAndAnswerAfterTask.md` 被 read 工具读取 34 次、覆盖 15 个会话；`.myfile/Archive/runs.md` 为 0 次 read、7 个会话通过 shell 访问，属于按需证据，不是自动上下文。
+- `.myfile/Archive/ros2-research-2026-12-14/` 的六个文件只被 1-3 个会话访问；它们是研究归档，不应被移入指令路径。
 - skill 全文被 4 次调用、覆盖 4 个会话；没有成为每次会话的固定成本，但其 6.7KB 正文在调用时占用上下文。
 
 ### 3.3 从未打开
 
 - 27 个历史会话内，除新建的 5.1-5.10 外，没有已存在文档的访问次数为 0。
 - 5.1-5.10 是本次阶段 5 开工前的规划产物，属于“尚未使用”，不是“废弃”；保留并在阶段 5 使用。
-- 访问最少的现有文档是研究归档（1-3 个会话）与 `.myfile/runs.md`（只经 shell 访问）。
+- 访问最少的现有文档是研究归档（1-3 个会话）与 `.myfile/Archive/runs.md`（只经 shell 访问）。
 
 ## 4. 评分卡
 
@@ -60,8 +60,8 @@
 | `doc/tasks/5.1-5.10` | 0 | 0 | 66943 | B | 保留；阶段 5 的新任务卡，尚未使用 |
 | `doc/tasks/1.1-4.4` | 4-8 | 4-12 | 120556 | B | 保留为历史任务记录；不使用新结构校验 |
 | `.myfile/queryAndAnswerAfterTask.md` | 15 | 34 | 195464 | A | 保留为答题与评审证据 |
-| `.myfile/runs.md` | 7 | 0 | 92436 | A | 保留为运行证据；按需用 shell 访问 |
-| `.myfile/ros2-research-2026-12-14/` | 1-6 | 1 | 约 47KB | C | 保留为研究归档，不放入指令路径 |
+| `.myfile/Archive/runs.md` | 7 | 0 | 92436 | A | 保留为运行证据；按需用 shell 访问 |
+| `.myfile/Archive/ros2-research-2026-12-14/` | 1-6 | 1 | 约 47KB | C | 保留为研究归档，不放入指令路径 |
 | `~/.dsh/AGENTS.md` | 28 次注入 | 0 | 6087 | A | 仓库外；本次不修改；每次会话固定成本 |
 
 ## 5. 额外文本的作用
@@ -107,13 +107,13 @@
 |---|---:|---:|---:|---|---|
 | `.dsh/skills/stage-review/SKILL.md` | 4237 | 4 | 4 | 技能 | 精简并修复 |
 | `.myfile/queryAndAnswerAfterTask.md` | 195464 | 15 | 34 | 证据 | 保留为项目数据 |
-| `.myfile/ros2-research-2026-12-14/CONCLUSIONS.md` | 3368 | 2 | 1 | 研究归档 | 保留为归档 |
-| `.myfile/ros2-research-2026-12-14/EVIDENCE.md` | 4964 | 2 | 1 | 研究归档 | 保留为归档 |
-| `.myfile/ros2-research-2026-12-14/OPEN-QUESTIONS.md` | 2708 | 2 | 1 | 研究归档 | 保留为归档 |
-| `.myfile/ros2-research-2026-12-14/PLAN-v10.md` | 26359 | 3 | 1 | 研究归档 | 保留为归档 |
-| `.myfile/ros2-research-2026-12-14/README.md` | 1561 | 6 | 1 | 研究归档 | 保留为归档 |
-| `.myfile/ros2-research-2026-12-14/SOURCES.md` | 8601 | 1 | 1 | 研究归档 | 保留为归档 |
-| `.myfile/runs.md` | 92436 | 7 | 0 | 证据 | 保留为项目数据 |
+| `.myfile/Archive/ros2-research-2026-12-14/CONCLUSIONS.md` | 3368 | 2 | 1 | 研究归档 | 保留为归档 |
+| `.myfile/Archive/ros2-research-2026-12-14/EVIDENCE.md` | 4964 | 2 | 1 | 研究归档 | 保留为归档 |
+| `.myfile/Archive/ros2-research-2026-12-14/OPEN-QUESTIONS.md` | 2708 | 2 | 1 | 研究归档 | 保留为归档 |
+| `.myfile/Archive/ros2-research-2026-12-14/PLAN-v10.md` | 26359 | 3 | 1 | 研究归档 | 保留为归档 |
+| `.myfile/Archive/ros2-research-2026-12-14/README.md` | 1561 | 6 | 1 | 研究归档 | 保留为归档 |
+| `.myfile/Archive/ros2-research-2026-12-14/SOURCES.md` | 8601 | 1 | 1 | 研究归档 | 保留为归档 |
+| `.myfile/Archive/runs.md` | 92436 | 7 | 0 | 证据 | 保留为项目数据 |
 | `AGENTS.md` | 2038 | 17 | 29 | 指令 | 精简 |
 | `doc/ANSWER-REVIEW.md` | 4992 | 21 | 28 | 规格/规则 | 保留 |
 | `doc/DECISIONS.md` | 34262 | 22 | 25 | 规格/规则 | 保留 |

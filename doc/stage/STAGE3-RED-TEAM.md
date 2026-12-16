@@ -9,7 +9,7 @@
 - 文档：`doc/PLAN.md`、`doc/TASKS.md`、`doc/DECISIONS.md`、`doc/RISKS.md`、`doc/ANSWER-REVIEW.md`、`doc/tasks/3.1~3.4.md`、`doc/stage/STAGE3-GATE.md`。
 - 答题与批复记录：`.myfile/queryAndAnswerAfterTask.md`（含 3.1~3.4 的答题、批复、三句话复盘）。
 - 代码：`biadapt_ws/src/biadapt_description/`（urdf、config、launch、maps）、`biadapt_move_group/`、`biadapt_moveit_config/`。
-- 日志：`.myfile/log/20261204134106.log` 至 `20261204142226.log`（工作区内阶段 3 的运行日志只有 2026-12-04 这一批）。
+- 日志：`.myfile/Archive/log/20261204134106.log` 至 `20261204142226.log`（工作区内阶段 3 的运行日志只有 2026-12-04 这一批）。
 
 ---
 
@@ -145,13 +145,13 @@
 
 **P-3-1 规划场景里没有桌子与物体，MoveIt 只避自碰**
 
-- 全仓搜索 `planning_scene`、`CollisionObject`、`applyCollisionObjects` 无结果；move_group 日志明确 `No 3D sensor plugin(s) defined for octomap updates`（`.myfile/log/20261204142029.log:44`），Octomap 也未配置分辨率（同文件 `:43`）。
+- 全仓搜索 `planning_scene`、`CollisionObject`、`applyCollisionObjects` 无结果；move_group 日志明确 `No 3D sensor plugin(s) defined for octomap updates`（`.myfile/Archive/log/20261204142029.log:44`），Octomap 也未配置分辨率（同文件 `:43`）。
 - 结论：规划器看到的场景只有机器人自身。桌子、物体、地面都不在碰撞模型里，臂的轨迹是否扫到桌子、是否压到物体，规划阶段完全不知道；当前能避开只是手调位姿的结果。
 
 **P-3-2 默认初始位姿自碰，用换位姿规避，根因未解**
 
 - SRDF 的 `init` 是全 0（`biadapt.srdf.xacro:8-12`）。`STAGE3-GATE.md:64` 自认「初始位姿夹爪碰底盘（用 no_touch 规避），根因未解」。这是默认姿态的安全边界问题：任何一次「先回 init」都会回到自碰姿态，而 `run()` 的第一步就是回 `left_init_state`（`biadapt_arm_task.cpp:32-35`）。
-- 规划起点处于自碰状态时，`CheckStartStateCollision` 本应拒绝；日志中该步显示 `Goal constraints are already satisfied`（`.myfile/log/20261204142029.log:518`），等于跳过了碰撞校验。
+- 规划起点处于自碰状态时，`CheckStartStateCollision` 本应拒绝；日志中该步显示 `Goal constraints are already satisfied`（`.myfile/Archive/log/20261204142029.log:518`），等于跳过了碰撞校验。
 
 **P-3-3 夹爪开环控制，无上限、无反馈、无滑脱检测**
 
@@ -162,7 +162,7 @@
 **P-3-4 失败路径未处理**
 
 - `moveDualArmToPose` 在任一臂 `plan()` 失败时直接 `return`（`biadapt_arm_task.cpp:99-105`），`run()` 继续执行下移与松爪，可能把仍被夹住的物体在半空松开。
-- 两个 goal 发完后 `left_result.wait(); right_result.wait();`（同文件 `:126-129`）没有超时，也没有读取 result 判断 SUCCESS/ABORTED；控制器不响应时进程直接挂死。工作区日志里有实际证据：`MoveGroupInterface::move() failed or timeout reached`（`.myfile/log/20261204134119.log:31`、`20261204135701.log:30`），随后 5 s 未响应 SIGINT、又一个 10 s 未响应 SIGTERM，最终 SIGKILL（同文件 `:38-39`）。
+- 两个 goal 发完后 `left_result.wait(); right_result.wait();`（同文件 `:126-129`）没有超时，也没有读取 result 判断 SUCCESS/ABORTED；控制器不响应时进程直接挂死。工作区日志里有实际证据：`MoveGroupInterface::move() failed or timeout reached`（`.myfile/Archive/log/20261204134119.log:31`、`20261204135701.log:30`），随后 5 s 未响应 SIGINT、又一个 10 s 未响应 SIGTERM，最终 SIGKILL（同文件 `:38-39`）。
 - 节点启动后立即执行 `task.run()`（`biadapt_move_group.cpp:18-19`），不等待 move_group/action server 就绪。上述失败日志与这一启动竞争一致。
 
 **P-3-5 已具备的安全项**
@@ -195,7 +195,7 @@
 **P-4-1 核心判据是肉眼观察，没有量化数据**
 
 - 3.4 的五条验收（`tasks/3.4.md:41-45`）里，「物体不掉」「水平抬起不倾斜」全部依赖目视。
-- 日志能证明的只有流程跑完：`dual arm lift done` 在每次运行中出现两次（上移、下移各一次），例如 `.myfile/log/20261204142136.log:35` 与 `:44`。该日志在 `left_result.wait()/right_result.wait()` 之后无条件打印（`biadapt_arm_task.cpp:128-131`），goal 被 ABORT 也会打印。日志无法区分「夹住抬起」与「空手抬臂」。
+- 日志能证明的只有流程跑完：`dual arm lift done` 在每次运行中出现两次（上移、下移各一次），例如 `.myfile/Archive/log/20261204142136.log:35` 与 `:44`。该日志在 `left_result.wait()/right_result.wait()` 之后无条件打印（`biadapt_arm_task.cpp:128-131`），goal 被 ABORT 也会打印。日志无法区分「夹住抬起」与「空手抬臂」。
 - 没有物体位姿、没有 `/joint_states` 的手指接触状态、没有接触力、没有 `gz model -m cube` 的位姿记录。物体是否真的离桌、离桌多少、落下后是否回原位，全部无数据。
 
 **P-4-2 复现次数没有分母，失败运行未记录**
@@ -266,7 +266,7 @@
 
 **P-5-3 「双臂 IK」没有进入验收路径**
 
-- PLAN 阶段 3 目标是「双臂 IK 控制」（`PLAN.md:63`）。3.3 的验收允许「RViz 拖动末端」或「compute_ik 返回解」（`tasks/3.3.md:37`），工作区没有 compute_ik 的返回解记录，也没有 3.3 的运行日志（`.myfile/log/` 只有 2026-12-04 的 3.4 运行）。
+- PLAN 阶段 3 目标是「双臂 IK 控制」（`PLAN.md:63`）。3.3 的验收允许「RViz 拖动末端」或「compute_ik 返回解」（`tasks/3.3.md:37`），工作区没有 compute_ik 的返回解记录，也没有 3.3 的运行日志（`.myfile/Archive/log/` 只有 2026-12-04 的 3.4 运行）。
 - 3.4 的整条路径用 12 个手填关节角（SRDF group_state）驱动，规划在关节空间完成，运行时不调用 IK。阶段 3 建立的能力是「固定关节位姿 + 轨迹规划 + 接触夹持」；「双臂 IK 控制」没有进入运行路径。`STAGE3-GATE.md:34` 的能力盘点写「IK 可达性分析 | pick_ik」，把插件存在当成了能力证据。
 
 **P-5-4 阶段门自身没有闭环，不能作为通过依据**
@@ -372,5 +372,5 @@
 ## 八、评审边界
 
 - 未运行仿真，未修改任何文件（本文件除外）。
-- 未采信 Q&A 记录中的转述作为物理证据；涉及运行结果的判断只引用 `.myfile/log/` 中的原始日志。
+- 未采信 Q&A 记录中的转述作为物理证据；涉及运行结果的判断只引用 `.myfile/Archive/log/` 中的原始日志。
 - 姿态与位移的手算结果均标注「推断」，未作为独立证据使用。

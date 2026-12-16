@@ -1,42 +1,46 @@
 import json
-from typing import Optional
 
-import rclpy
-from rclpy.node import Node
+from biadapt_skill.msg import SkillContract, WorldState
 from rclpy.action import ActionClient
+from rclpy.node import Node
 
-from biadapt_skill.msg import SkillContract
 from . import contract_loader as Loader
 from .world_state_manage import WorldStateManage
-from biadapt_skill.msg import WorldState
 
-class SkillManage():
-    def __init__(self, node : Node, world_state : WorldStateManage):
+
+class SkillManage:
+    def __init__(self, node: Node, world_state: WorldStateManage):
         self.node_ = node
-        self.contracts : dict[str, SkillContract] = Loader.load_contracts()
+
+        if not node.has_parameter('skill_internal_prefix'):
+            node.declare_parameter('skill_internal_prefix', '')
+        self.prefix = Loader.normalize_internal_prefix(node)
+        self.contracts: dict[str, SkillContract] = Loader.load_contracts(self.prefix)
 
         self.action_clients: dict[str, ActionClient] = {}
         self.action_types = {}
         for name, c in self.contracts.items():
-            self.action_clients[name] = Loader.make_action_client(self.node_, c.action_type, c.action)
+            self.action_clients[name] = Loader.make_action_client(
+                self.node_, c.action_type, c.action
+            )
             self.action_types[name] = Loader.make_action_type(c.action_type)
 
         self.world_state = world_state
         self.preconditions_func_maps = {
-            'map_loaded' : self._check_stub,
-            'localization_converged' : self._check_stub,
-            'left_arm_controller_active' :self._check_arm_active,
-            'right_arm_controller_active' : self._check_arm_active,
-            'target_object_reachable' : self._check_object_state,
-            'holding_object' : self._check_object_state,
-            'released_object' : self._check_stub,
+            'map_loaded': self._check_stub,
+            'localization_converged': self._check_stub,
+            'left_arm_controller_active': self._check_arm_active,
+            'right_arm_controller_active': self._check_arm_active,
+            'target_object_reachable': self._check_object_state,
+            'holding_object': self._check_object_state,
+            'released_object': self._check_stub,
         }
         self.effort_func_maps = {
-            'target_object_reachable' : self._update_object_state,
-            'holding_object' : self._update_object_state,
-            'released_object' : self._update_object_state,
-            'vertical_movement' : self._check_stub,
-            'at_home' : self._check_stub,
+            'target_object_reachable': self._update_object_state,
+            'holding_object': self._update_object_state,
+            'released_object': self._update_object_state,
+            'vertical_movement': self._check_stub,
+            'at_home': self._check_stub,
         }
 
     def check_preconditions(self, skill_name, effect=None):
@@ -46,10 +50,10 @@ class SkillManage():
                 continue
             func = self.preconditions_func_maps.get(condition)
             if not func:
-                return False, f"precondition {condition} is not satisfied"
-            if func(condition) != True:
-                return False, f"preconditions of {condition} is not match"
-        return True, "all preconditions is match"
+                return False, f'precondition {condition} is not satisfied'
+            if not func(condition):
+                return False, f'preconditions of {condition} is not match'
+        return True, 'all preconditions is match'
 
     def _check_stub(self, preconditions):
         return True
@@ -70,7 +74,7 @@ class SkillManage():
 
     def update_effect(self, skill_name):
         effects = self.contracts[skill_name].effects
-        self.node_._logger.info(f"update state, skill name is {skill_name}")
+        self.node_._logger.info(f'update state, skill name is {skill_name}')
         for effect in effects:
             func = self.effort_func_maps.get(effect)
             if not func:

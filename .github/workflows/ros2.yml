@@ -1,0 +1,50 @@
+name: ros2
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  ros2:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: jazzy
+      - name: Install build and test dependencies
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            python3-pytest \
+            python3-requests \
+            python3-yaml \
+            ros-jazzy-ament-flake8 \
+            ros-jazzy-ament-pep257 \
+            ros-jazzy-ament-copyright \
+            ros-jazzy-ros-gz \
+            ros-jazzy-moveit-configs-utils \
+            ros-jazzy-moveit-ros-planning-interface
+          if [ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]; then
+            sudo rosdep init
+          fi
+          rosdep update
+          rosdep install --from-paths biadapt_ws/src --ignore-src \
+            --rosdistro jazzy -y
+      - name: Build workspace
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --base-paths biadapt_ws/src \
+            --event-handlers console_direct+
+      - name: Lint and pure-logic tests
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          colcon test --packages-select biadapt_orchestrator biadapt_skill \
+            --event-handlers console_direct+
+          colcon test-result --verbose
+      - name: Truth isolation and documentation checks
+        run: python3 -m unittest discover -s tests -p "test_*.py"

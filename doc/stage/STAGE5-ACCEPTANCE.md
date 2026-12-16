@@ -48,9 +48,9 @@
 | 停靠目标 xy 不超过 0.05 m、yaw 不超过 5° | `doc/tasks/3.1.md` | 计划值，阶段 3 未闭环；作为 5.7 采样域与测量目标的背景 |
 | tool0 reach 余量约 47 mm 与 52 mm | `doc/tasks/3.1.md` | 工作空间初始余量 T-GEO-01 的几何依据；不是阶段 5 实测 |
 | 阶段 1 累计 RTF 0.87，接触瞬间 0.1 至 0.2 | `doc/RISKS.md` | 背景风险；不替代 5.2A 与 5.7 的性能测量 |
-| 阶段 4 时间戳 1797048011、1797048041、1797048059 的三段执行 | `.myfile/runs.md`、`doc/stage/STAGE4-GATE.md` | 同一 launch 内的三段执行日志，没有独立 RESET、运行 ID、rosbag 与结果字段；不作为 5.1 试运行，也不作为独立样本 |
-| 5.1 试运行 `trial-20261216-01` | `.myfile/stage5_trial/trial-20261216-01/`、第 13 节 | 探索性协议演练；固定计划在 `dual_arm_pick` 的 `closeGripper` 失败；失败分类与证据归档可用；不进入正式 N |
-| `.myfile/runs.md` 的命令与日志汇总 | `.myfile/runs.md` | 人工运行记录，缺少运行 ID、参数快照、环境、rosbag 与失败分类；由 5.2A 建立归档入口 |
+| 阶段 4 时间戳 1797048011、1797048041、1797048059 的三段执行 | `.myfile/Archive/runs.md`、`doc/stage/STAGE4-GATE.md` | 同一 launch 内的三段执行日志，没有独立 RESET、运行 ID、rosbag 与结果字段；不作为 5.1 试运行，也不作为独立样本 |
+| 5.1 试运行 `trial-20261216-01` | `.myfile/Archive/stage5_trial/trial-20261216-01/`、第 13 节 | 探索性协议演练；固定计划在 `dual_arm_pick` 的 `closeGripper` 失败；失败分类与证据归档可用；不进入正式 N |
+| `.myfile/Archive/runs.md` 的命令与日志汇总 | `.myfile/Archive/runs.md` | 人工运行记录，缺少运行 ID、参数快照、环境、rosbag 与失败分类；由 5.2A 建立归档入口 |
 
 ## 2. 场景矩阵
 
@@ -150,7 +150,7 @@ P-OD 是唯一的多因子组，报告与 P-FF、P-OF、P-FD 的交互比较。�
 | 导航与自动初始定位 | `run.launch.py` 的 `run_nav2` 默认 False；自定义导航技能返回打桩结果；没有自动初始定位闭环；nav2 与自定义技能存在同名 `/navigate_to_pose` 不同类型风险 | 运行时导航 | 5.7 |
 | 接触监测 | 世界加载接触系统插件，没有接触传感器配置、ROS 桥接或逐组覆盖清单 | 运行时接触判定 | 5.6 接入；5.8 验证注入与缺帧 |
 | Gazebo 真值 | 运行时只桥接 `/world/biadapt/clock` 为 `/clock`；没有物体位姿或接触真值桥接，也没有独立评测 launch | 评测真值，当前未接入 | 5.2A 分离评测入口；5.4 至 5.6 对照；5.10 归档 |
-| 运行 ID、参数、环境、rosbag、失败分类 | 当前没有运行 ID、参数快照、环境快照、独立 rosbag 与结果字段；`.myfile/runs.md` 是人工汇总 | 归档 | 5.2A |
+| 运行 ID、参数、环境、rosbag、失败分类 | 当前没有运行 ID、参数快照、环境快照、独立 rosbag 与结果字段；`.myfile/Archive/runs.md` 是人工汇总 | 归档 | 5.2A |
 | LLM 记录与失败处理 | 日志保存 prompt 与结果文本；响应中的实际 model、响应 ID、token 用量被丢弃；超时与异常路径可能留下 busy；配置为单次 30 s、重试 2 次，与 D50 初始口径不一致 | 运行时记录 | 5.2A 记录元数据；5.3、5.8 清理失败路径 |
 | 性能与资源采集 | 没有 RTF、CPU、控制周期、检测延迟、rosbag 体积与磁盘采集器；阶段 1 的 RTF 只作背景 | 性能证据 | 5.2A 初测；5.7、5.8 冻结 |
 | 健康、告警、看门狗与安全状态 | 源码中没有独立看门狗、健康状态、告警或安全状态节点 | 运行时安全 | 5.3 提供状态与取消；5.8 提供安全包络与独立停止 |
@@ -552,7 +552,7 @@ P-OD 是唯一的多因子组，报告与 P-FF、P-OF、P-FD 的交互比较。�
 - 5.2A 提供一键复现入口与批量入口；一次复现至少需要运行 ID、git sha、依赖锁定、启动参数、环境、场景、标定清单与哈希、地图版本、阈值台账版本与哈希、模型与提示词版本。
 - 5.2B 发布清单包含 git sha、依赖锁定、ROS2、Gazebo、MoveIt2、OpenCV、Python 版本、标定文件哈希、地图版本、导航参数、阈值台账版本、prompt 与模型版本、检测器版本与运行参数；回滚恢复这些组件并重跑固定基线。
 - 5.10 证据包包括对照矩阵结果、N_perf/N_alg/N_geo、无效与失败统计、失败样本、运行 manifest、阈值版本与哈希、标定哈希、地图与导航参数、模型与响应元数据、真值隔离检查、接触覆盖清单、性能门禁记录、发布清单与回滚记录。
-- 当前 `.myfile/runs.md` 是人工汇总，缺少运行 ID、环境、参数、rosbag 与失败分类，不能作为正式证据；阶段 4 的三段执行时间戳不是三次独立运行；5.1 试运行使用第 13 节的手工模板，5.2A 建立正式入口。
+- 当前 `.myfile/Archive/runs.md` 是人工汇总，缺少运行 ID、环境、参数、rosbag 与失败分类，不能作为正式证据；阶段 4 的三段执行时间戳不是三次独立运行；5.1 试运行使用第 13 节的手工模板，5.2A 建立正式入口。
 
 ## 9. 真值隔离
 
@@ -679,7 +679,7 @@ b584e692e40063c030a41ba99cb16521273ebc167cf93c67d468afca00041aa2
 | 结果 | 失败。`success=false`，`failed_index=1`，`failed_skill=dual_arm_pick`，`failed_reason=closeGripper failed`；第 0 步打桩导航成功，第 1 步夹取失败，后续动作未执行。 |
 | 失败证据 | 执行器日志与 move_group 日志：`finger left_gripper_finger_l_joint vel 0.050000 is exceed threshold`；`close gripper wait stop timeout`。失败后夹爪四指位置约 0.0333 至 0.0344，速度趋于 0，effort 0.2；评测侧真值读取物体位姿 `[0.403634, 0.000396, 0.603973]`、RPY `[-0.013201, -0.066330, 0.003791]`，物体轻微位移并倾斜，说明闭合过程中存在接触或夹持力作用；最终两指间隙约 3.4 mm，未取得稳定夹持证据。真值仅作评测诊断。 |
 | 失败分类 | 主类 `F-TIME`（夹爪闭合等待超时）。闭合过程中观察到接触/夹持力作用（物体位移与倾斜）；空夹、滑脱与几何未对齐的区分需要 D49 物理判据、接触带与 contact monitor，当前未实现。试运行记录全部话题且未测 RTF/CPU，录制负载对 5 s wall-clock 夹爪等待的影响也未排除；根因待 5.6 与 5.2A 复核。 |
-| 证据路径 | `.myfile/stage5_trial/trial-20261216-01/`：`robot.log`、`robot_attempt1_failed.log`、`registry.log`、`executor.log`、`action.log`、`action_meta.txt`、`joint_states_after_failure.txt`、`gz_truth_after_failure.txt`、`env.txt`、`biadapt_world.sdf`、`bag/`（MCAP，905,030,698 字节，150,233 条消息，47.8 s，53 个主题）、`bag_topics.txt`。 |
+| 证据路径 | `.myfile/Archive/stage5_trial/trial-20261216-01/`：`robot.log`、`robot_attempt1_failed.log`、`registry.log`、`executor.log`、`action.log`、`action_meta.txt`、`joint_states_after_failure.txt`、`gz_truth_after_failure.txt`、`env.txt`、`biadapt_world.sdf`、`bag/`（MCAP，905,030,698 字节，150,233 条消息，47.8 s，53 个主题）、`bag_topics.txt`。 |
 | 缺失字段 | 没有 D49/接触判据与运行时真值标签；没有 5.7 真实导航与停靠数据；没有性能采集器；没有 planner/LLM 元数据（固定计划，未启动 LLM，故此项为空而非缺失）；没有 5.2A 的正式 run_id/参数快照工具，使用手工记录。 |
 | 阈值台账版本与哈希 | 运行时为 v1.0，SHA-256 `2abe97500ad62cfdd70586dec2af9ee621087674d764399f0f059b572309bebd`；试运行后文档更新为 v1.3，5.1 关闭时为 v1.4；当前哈希见第 12 节；阈值数值未变。 |
 | 结论 | 协议、证据目录、手工运行 ID、失败分类与阈值哈希记录可执行；存在接触/夹持力作用的证据，但稳定夹持与抬升保持未验证，固定基线的物理成功未复现。失败发生在首步夹取，根因是接触判定没有实现完整，已作为 5.6、D49 与 5.2A 的输入。该结果不进入正式 N，也不作为固定示教基线已通过的证据。 |

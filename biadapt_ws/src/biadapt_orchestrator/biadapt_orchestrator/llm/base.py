@@ -4,8 +4,10 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, Mapping
 
+
 class LLMError(Exception):
     pass
+
 
 class LLMTimeoutError(LLMError):
     def __init__(self, message: str, *, attempts: int = 0) -> None:
@@ -17,6 +19,7 @@ class LLMParseError(LLMError):
     def __init__(self, message: str, *, raw_content: str = '') -> None:
         super().__init__(message)
         self.raw_content = raw_content
+
 
 @dataclass(frozen=True)
 class LLMConfig:
@@ -51,19 +54,8 @@ class LLMConfig:
             api_key=api_key,
         )
 
+
 class LLMClient(ABC):
     @abstractmethod
     def plan(self, messages: list[dict], schema: dict) -> dict:
-        """
-        Args:
-            messages: [{'role': 'system'|'user'|'assistant', 'content': str}]
-            schema: JSON Schema，用于在提示词里描述输出格式
-
-        Returns:
-            解析后的 dict
-
-        Raises:
-            LLMError: 配置错误、HTTP 4xx 等不可重试的失败
-            LLMTimeoutError: 网络超时/连接失败，重试耗尽
-            LLMParseError: 响应不是合法 JSON
-        """
+        """Plan a skill sequence from messages and a JSON schema."""

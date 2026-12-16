@@ -1,9 +1,16 @@
+string run_id               # Goal
 SkillStep[] steps          # Goal
 ---
 bool success
 int32 failed_index
 string failed_skill
 string failed_reason
+string run_id
+string goal_id
+int32 step_id
 ---
 int32 current_index
 string current_skill
+string run_id
+string goal_id
+int32 step_id

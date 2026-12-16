@@ -6,7 +6,7 @@
 
 - 代码：`biadapt_ws/src/biadapt_description/`（config、urdf、launch、maps）
 - 文档：`doc/`（PLAN、TASKS、RISKS、DECISIONS、ANSWER-REVIEW、tasks/2.1~2.5、STAGE2-GATE）
-- 日志：`.myfile/log/`（`20261127172718.log`、`20261130090203.log`、`20261201103714.log` 等）
+- 日志：`.myfile/Archive/log/`（`20261127172718.log`、`20261130090203.log`、`20261201103714.log` 等）
 
 ---
 

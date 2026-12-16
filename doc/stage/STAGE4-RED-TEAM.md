@@ -1,12 +1,12 @@
 # 阶段 4 红队评审（独立复核）
 
-评审时间：2026-12-12。评审方式：独立通读文档、代码、`.myfile/runs.md` 与 `/root/.ros/log/2026-12-12-*` 原始日志，不采信转述；未运行仿真，未修改任何业务代码。
+评审时间：2026-12-12。评审方式：独立通读文档、代码、`.myfile/Archive/runs.md` 与 `/root/.ros/log/2026-12-12-*` 原始日志，不采信转述；未运行仿真，未修改任何业务代码。
 
 证据来源：
 
 - 文档：`doc/PLAN.md`、`doc/TASKS.md`、`doc/DECISIONS.md`（D25/D30~D38）、`doc/RISKS.md`、`doc/ANSWER-REVIEW.md`、`doc/tasks/4.1.md`~`4.4.md`、`doc/stage/STAGE4-GATE.md`。
 - 代码：`biadapt_ws/src/biadapt_skill/`（action/msg/srv、`config/biadapt_skill.yaml`、CMakeLists）、`biadapt_ws/src/biadapt_orchestrator/`（registry/executor/planner、`skill_manage.py`、`world_state_manage.py`、`contract_loader.py`、`llm/`、`config/planner.yaml`、launch）、`biadapt_ws/src/biadapt_move_group/`（`biadapt_arm_skill_action.cpp`、`biadapt_arm_task.cpp`、`biadapt_skill_action_utils.hpp`、`biadapt_move_group.cpp`、SRDF）。
-- 运行归档：`.myfile/runs.md` 的 `# 4.1`（277 行起）、`# 4.2`（325 行起）、`# 4.3`（540 行起）、`# 4.4`（627 行起）。
+- 运行归档：`.myfile/Archive/runs.md` 的 `# 4.1`（277 行起）、`# 4.2`（325 行起）、`# 4.3`（540 行起）、`# 4.4`（627 行起）。
 - 原始日志：`/root/.ros/log/python3_100022_1797045867050.log`（11:24 会话执行器）、`/root/.ros/log/python3_105166_1797046322611.log`（11:32 会话执行器）、`/root/.ros/log/move_group_99434_1797045863106.log`、`/root/.ros/log/move_group_105279_1797046324921.log`、`/root/.ros/log/biadapt_move_group_99436_1797045863111.log`、`/root/.ros/log/biadapt_move_group_105281_1797046324927.log`。
 - 环境事实：`rclpy` 实现 `/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/action/server.py`；`controller_manager_msgs` 消息定义 `/opt/ros/jazzy/share/controller_manager_msgs/msg/`。
 
