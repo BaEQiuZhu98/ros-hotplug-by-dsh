@@ -1,5 +1,7 @@
 # 5.2A 工程化底座运行证据
 
+代码版本说明（2026-12-16）：当前 HEAD 为 `6198c75`，当前 source_tree_sha256 为 `fd6292b3b94e6821792b5453b0c56d37fb0988d3cb84bd79e75cfc264eee44fd`。A/B 运行归档生成于 `b6ad0f6`；`6198c75` 相对 `b6ad0f6` 只改 CI 配置、package 依赖和注释/格式，运行行为不变。
+
 日期：2026-12-16（Asia/Shanghai）
 
 ## 1. 固定基线 A/B 运行
@@ -49,7 +51,7 @@ python3 scripts/stage4_run.py --repeat 2 --tier A
 - `.myfile/Archive/s5-batch-20261216T082445Z-02-dbe29c/`：`status=success`，完成 8 步，写入 `results.json`。
 - `.myfile/Archive/s5-stage4-20261216T082701Z-7d585c/`：当前提交下的 B 档单次运行，`status=success`。
 
-运行前预检写入 `preflight.yaml`；运行使用新启动的运行栈作为重置，检查必需文件和残留运行时节点。旧批次中残留节点导致的无效运行保存在 `s5-batch-20261216T081523Z-*`，带 `invalid.json`。当前提交下批量首次运行仍遇到 openGripper 超时，说明固定基线的接触/夹持等待仍有 D49 相关波动，不能把一次成功当作稳定夹持证据。
+运行前预检写入 `preflight.yaml`；运行使用新启动的运行栈作为重置，检查必需文件和残留运行时节点。旧批次中残留节点导致的无效运行保存在 `s5-batch-20261216T081523Z-*`，带 `invalid.json`。当前提交下批量首次运行仍遇到 openGripper 超时，说明固定基线的接触/夹持等待仍有 D49 相关波动，不能把一次成功当作稳定夹持证据。5.2A 验收 #8 按 D67 接受一次成功的 A/B smoke 作为回归证据；`openGripper`/`closeGripper` 失败继续归 5.6/D49，5.2A 不声明固定基线稳定。
 
 ## 2. 对 5.1 失败的复核结论
 
@@ -87,10 +89,10 @@ README 与 D66 的 A/B/C 速率是 5.1 试运行值。5.2A 基线复测得到 A 
 - `top-level-tests.txt`：12 passed
 - `docs-check.txt`：agent docs checks passed
 
-CI 工作流文件存在；当前仓库未提交，尚未产生 GitHub Actions 运行链接。
+GitHub Actions 在 `6198c75` 上通过：`ros2` <https://github.com/BaEQiuZhu98/ros-hotplug-by-dsh/actions/runs/49759979528>；`agent-docs` <https://github.com/BaEQiuZhu98/ros-hotplug-by-dsh/actions/runs/49759979589>。本地测试证据见 `runs.md` 的 5.2A 段：64 tests、0 failures、1 skipped。
 
 ## 7. 已知缺口
 
 - 规划器实际启动仍需要 `DEEPSEEK_API_KEY`；固定基线不调用 LLM。
 - 独立真值评测入口、检测延迟和接触真值校验仍待 5.5/5.10 补齐；运行时真值桥接静态检查、启动时从实际 bridge 配置派生的数据源清单和运行时节点订阅检查已落地。
-- 正式模式仍暴露 MoveIt2 `/move_action`；技能、`/skill_set` 和 `/config_skill` 已私有化。
+- 正式模式仍暴露 MoveIt2 `/move_action` 和 `/world_state`；技能、`/skill_set` 和 `/config_skill` 已私有化。该入口收敛和调试审计按 D67 由 5.3 承接。

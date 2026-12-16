@@ -18,7 +18,7 @@ Gazebo Sim
   -> MoveIt2 / 控制器
 ```
 
-技能 action 在正式模式下放在 `/biadapt_internal` 私有命名空间；executor 和 planner 通过该前缀调用技能。调试模式不传前缀，技能直接暴露在根命名空间。真值不桥接到运行时；`gazebo.launch.py` 只桥接 `/clock`、`/scan` 和 RGB-D 相机话题。
+技能 action 在正式模式下放在 `/biadapt_internal` 私有命名空间；executor 和 planner 通过该前缀调用技能。调试模式用 `--profile debug` 显式使用空前缀，技能直接暴露在根命名空间。真值不桥接到运行时；`gazebo.launch.py` 只桥接 `/clock`、`/scan` 和 RGB-D 相机话题。
 
 ## 目录
 
@@ -143,10 +143,10 @@ python3 scripts/check_agent_docs.py
 - 固定示教序列在单次 A/B 录制下完成过 8 步；5.1 的 C 档曾在 `closeGripper` 失败，5.2A 批量 A 档中一次在 `openGripper` 超时，说明固定基线的接触等待仍有波动。接触判据仍未按 D49 实现。
 - 感知检测器、真实导航、单臂技能、回退与故障注入尚未实现；5.5 的检测延迟记录为缺失，不伪造数值。
 - 规划器需要外部 LLM key；CI 使用固定响应 mock，不访问网络。
-- 运行时没有真值订阅；静态检查会拒绝运行时 launch 中桥接的 Gazebo 位姿、接触或 `ground_truth` 话题。独立真值评测入口和 5.5/5.10 真值采集尚未完成。
-- 正式模式仍会暴露 MoveIt2 的 `/move_action` 和 `/world_state`；技能 action、`/skill_set`、`/config_skill` 已完成私有化。若正式边界要求禁止底层 MoveIt action，需要后续在 5.3 收敛。
+- 运行时没有真值订阅；启动时打印 bridge 数据源，静态检查拒绝运行时 launch 桥接 Gazebo 位姿、接触或 `ground_truth` 话题，运行时节点订阅检查会拦截真值订阅。独立真值评测入口和 5.5/5.10 真值采集尚未完成。
+- 5.2A 的正式模式仍会暴露 MoveIt2 的 `/move_action` 和 `/world_state`；技能 action、`/skill_set`、`/config_skill` 已完成私有化。该入口收敛和调试审计由 5.3 按 D67 承接。
 - 归档支持 A/B 固定基线和批量入口；每次运行以新启动的运行栈作为重置，运行前检查必需文件和残留运行时节点；C 档持续压缩未实现，C 档只允许调试使用。
 - 纯仿真边界：全部运行在 Gazebo Sim 中，不连接真机；结果不可外推到真机。
 - 单用户本地边界：无访问控制、无身份认证、无硬件急停、无产线安全认证、无实时保障。
 
-阶段状态见 `doc/TASKS.md`；当前 5.2A 待用户完成理解题、复盘和 DoD。
+阶段状态见 `doc/TASKS.md`；5.2A 已通过，下一步为 5.3。

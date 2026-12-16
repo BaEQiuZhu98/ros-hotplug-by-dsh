@@ -6,12 +6,12 @@
 
 | 项 | 值 |
 |---|---|
-| git commit | `b6ad0f63780f424fb042c6051327590bea641916` |
+| git commit | `6198c7573cd977a513829275919212a4173628fd` |
 | 分支 | `BiAdapt` |
-| 工作树说明 | 5.2A 代码已提交到 `b6ad0f6`；本清单和证据文档的后续修订尚未提交；运行归档同时记录 `source_tree_sha256` |
+| 工作树说明 | 5.2A 代码已提交到 `6198c75`；本清单和证据文档的后续修订尚未提交；A/B 运行归档生成于 `b6ad0f6`，`6198c75` 只改 CI、package 依赖和注释/格式 |
 | 归档根目录 | `.myfile/Archive` |
 | 固定基线入口 | `scripts/stage4_run.py` |
-| 当前源树哈希 | `e66cec49c9dd8d997df0249d4494b4f3cb643e51040260c2ba741872163314fe` |
+| 当前源树哈希 | `fd6292b3b94e6821792b5453b0c56d37fb0988d3cb84bd79e75cfc264eee44fd` |
 | 构建命令 | `colcon build --packages-select biadapt_skill biadapt_description biadapt_moveit_config biadapt_move_group biadapt_orchestrator` |
 
 ## 2. 运行环境
@@ -50,7 +50,7 @@
 | 批量汇总 | `.myfile/Archive/batch-20261216T082445Z.yaml` |
 | 本地测试证据 | `.myfile/Archive/test-evidence-20261216T081921Z/` |
 | 真值隔离静态检查 | `tests/test_truth_isolation.py` |
-| CI | `.github/workflows/ros2.yml`、`.github/workflows/agent-docs.yml` |
+| CI | `.github/workflows/ros2.yml`、`.github/workflows/agent-docs.yml`；`6198c75` 均通过 |
 
 ## 5. 发布前仍需处理
 
