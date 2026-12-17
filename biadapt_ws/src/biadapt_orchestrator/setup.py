@@ -32,6 +32,7 @@ setup(
             'executor = biadapt_orchestrator.executor_node:main',
             'registry = biadapt_orchestrator.registry_node:main',
             'planner = biadapt_orchestrator.planner_node:main',
+            'watchdog = biadapt_orchestrator.watchdog_node:main',
         ],
     },
 )

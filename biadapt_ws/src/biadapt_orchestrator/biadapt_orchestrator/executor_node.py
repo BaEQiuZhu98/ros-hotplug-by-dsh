@@ -2,203 +2,140 @@ import json
 
 from action_msgs.msg import GoalStatus
 from biadapt_skill.action import ExecuteSkillSeq
-from biadapt_skill.msg import SkillResult, SkillStep
 import rclpy
-from rclpy.action import ActionServer
-from rclpy.action.server import ServerGoalHandle
 from rclpy.node import Node
-from rclpy.task import Future
 
-from .run_metadata import (
-    fill_result_metadata,
-    goal_id_to_string,
-    log_context,
-    request_run_id,
+from .action_session import (
+    ChildOutcome,
+    GoalSession,
+    HeartbeatPublisher,
+    SupervisedActionServer,
+    Workflow,
 )
+from .run_metadata import fill_result_metadata, log_context
 from .skill_manage import SkillManage
 from .world_state_manage import WorldStateManage
 
 
-class ExecutorNode(Node):
+class ExecutorWorkflow(Workflow):
+    def __init__(self, node: Node, skill_manage: SkillManage,
+                 world_state: WorldStateManage, steps,
+                 run_id: str, goal_id: str) -> None:
+        self.node = node
+        self.skill_manage = skill_manage
+        self.world_state = world_state
+        self.steps = list(steps)
+        self.run_id = run_id
+        self.goal_id = goal_id
+        self.index = 0
 
-    def __init__(self):
-        super().__init__('skill_executor')
-        self.world_state_manage = WorldStateManage(self, worldStateIsPub=True)
-        self.skill_manage = SkillManage(self, world_state=self.world_state_manage)
+    def start(self, session: GoalSession) -> None:
+        self._start_current(session)
 
-        self.goal_handle_: ServerGoalHandle | None = None
-        self.completion_future_: Future | None = None
-        self.steps_: list[SkillStep] = []
-        self.index_ = 0
+    def heartbeat_fields(self, session: GoalSession) -> dict:
+        """Report the current step and wait duration to the watchdog."""
+        del session
+        if self.index >= len(self.steps):
+            return {'phase': 'executing', 'step_id': self.index}
+        step = self.steps[self.index]
+        duration = 0.0
+        if step.skill_name == 'wait':
+            try:
+                duration = float(json.loads(step.params_json or '{}').get('duration', 0.0))
+            except (TypeError, ValueError):
+                duration = 0.0
+        return {
+            'phase': 'executing',
+            'step_id': self.index,
+            'current_skill': step.skill_name,
+            'requested_duration_s': duration,
+            'step_token': f'{self.run_id}:{self.goal_id}:{self.index}:0',
+        }
 
-        self.declare_parameter('run_id', '')
-        self.run_id_ = ''
-        self.goal_id_ = ''
-
-        self.executor_srv_ = ActionServer(
-            self, ExecuteSkillSeq, '/execute_skill_sequence', self.execute_cb
-        )
-
-    # 外部回调
-    async def execute_cb(self, goal_handle: ServerGoalHandle):
-        if self.goal_handle_ is not None:
-            result = ExecuteSkillSeq.Result()
-            result.success = False
-            result.failed_reason = 'executor is busy'
-            fill_result_metadata(
-                result,
-                request_run_id(goal_handle.request.run_id, self),
-                goal_id_to_string(goal_handle),
-                0,
-            )
-            goal_handle.abort()
-            return result
-        self.goal_handle_ = goal_handle
-        self.run_id_ = request_run_id(goal_handle.request.run_id, self)
-        self.goal_id_ = goal_id_to_string(goal_handle)
-        self.steps_ = goal_handle.request.steps
-        self.index_ = 0
-        self.completion_future_ = Future()
-        self._logger.info(
-            f'{log_context(self.run_id_, self.goal_id_, 0)} accepted sequence of '
-            f'{len(self.steps_)} steps'
-        )
-        future = self.completion_future_
-        self._run_next()
-        return await future
-
-    def _current_step_id(self):
-        if not self.steps_:
-            return 0
-        return min(self.index_, len(self.steps_) - 1)
-
-    # 成功 失败 取消 反馈
-    def _succeed(self):
-        if self.goal_handle_ is None:
+    def on_child_result(self, session: GoalSession, outcome: ChildOutcome) -> None:
+        if outcome.error:
+            session.fail(self._fail_result(outcome.error))
             return
-        result = ExecuteSkillSeq.Result()
-        result.success = True
-        fill_result_metadata(result, self.run_id_, self.goal_id_, self._current_step_id())
-        self._finish(result)
 
-    def _abort(self, reason: str):
-        if self.goal_handle_ is None:
-            return
-        result = ExecuteSkillSeq.Result()
-        result.success = False
-        result.failed_index = self.index_
-        result.failed_skill = self.steps_[self.index_].skill_name
-        result.failed_reason = f'{result.failed_skill} is exectue failed, reason: {reason}'
-        fill_result_metadata(result, self.run_id_, self.goal_id_, self._current_step_id())
-        self._logger.error(
-            f'{log_context(self.run_id_, self.goal_id_, self._current_step_id())} '
-            f'{result.failed_reason}'
-        )
-        self._finish(result)
-
-    def _on_canceled(self):
-        if self.goal_handle_ is None:
-            return
-        result = ExecuteSkillSeq.Result()
-        result.success = False
-        result.failed_index = self.index_
-        result.failed_skill = self.steps_[self.index_].skill_name
-        result.failed_reason = f'{result.failed_skill} is canceled'
-        fill_result_metadata(result, self.run_id_, self.goal_id_, self._current_step_id())
-        self._logger.warn(
-            f'{log_context(self.run_id_, self.goal_id_, self._current_step_id())} '
-            f'{result.failed_reason}'
-        )
-        self._finish(result)
-
-    def _finish(self, result):
-        goal_handle = self.goal_handle_
-        future = self.completion_future_
-        self.goal_handle_ = None
-        self.completion_future_ = None
-        if goal_handle:
-            if result.success:
-                goal_handle.succeed()
-            else:
-                goal_handle.abort()
-        if future and not future.done():
-            future.set_result(result)
-
-    def _feedback(self):
-        if self.goal_handle_ is None:
-            return
-        fb = ExecuteSkillSeq.Feedback()
-        fb.current_index = self.index_
-        fb.current_skill = self.steps_[self.index_].skill_name
-        fb.run_id = self.run_id_
-        fb.goal_id = self.goal_id_
-        fb.step_id = self.index_
-        self.goal_handle_.publish_feedback(fb)
-
-    # 状态机
-    def _run_next(self):
-        if self.index_ >= len(self.steps_):
-            self._succeed()
-            return
-        step = self.steps_[self.index_]
-        if self.goal_handle_ and self.goal_handle_.is_cancel_requested:
-            return self._on_canceled()
-        if not self.world_state_manage.check_skill_avaiable(step.skill_name):
-            return self._abort(f'not support skill name {step.skill_name}')
-        is_ok, reason = self.skill_manage.check_preconditions(step.skill_name)
-        if not is_ok:
-            return self._abort(reason)
-        self._call_skill(step.skill_name, step.params_json)
-
-    def _on_skill_done(self):
-        self.skill_manage.update_effect(self.steps_[self.index_].skill_name)
-        self._feedback()
-        self.index_ += 1
-        if self.index_ > len(self.steps_):
-            return self._abort(f'invalid index {self.index_}')
-        self._run_next()
-
-    # skill异步调用链
-    def _call_skill(self, skill_name: str, skill_params: str):
-        client = self.skill_manage.action_clients[skill_name]
-        if not client.wait_for_server(timeout_sec=5):
-            return self._abort('action server unavailable')
-        self._logger.info(
-            f'{log_context(self.run_id_, self.goal_id_, self.index_)} '
-            f'exectue skill, name is {skill_name}, params is {skill_params}'
-        )
-        try:
-            goal = self._build_goal(skill_name, skill_params)
-        except Exception as e:
-            return self._abort(f'build goal failed: {e}')
-        future: Future = client.send_goal_async(goal)
-        future.add_done_callback(self._on_goal_response)
-
-    def _on_goal_response(self, future: Future):
-        try:
-            goal_handle = future.result()
-        except Exception as e:
-            return self._abort(f'_on_goal_response goal response failed: {e}')
-        if goal_handle is None or not goal_handle.accepted:
-            return self._abort('goal rejected')
-        result_future = goal_handle.get_result_async()
-        result_future.add_done_callback(self._on_result)
-
-    def _on_result(self, future: Future):
-        try:
-            response = future.result()
-        except Exception as e:
-            return self._abort(f'_on_result goal response failed: {e}')
+        response = outcome.response
         if response is None:
-            return self._abort('empty result response')
+            session.fail(self._fail_result('empty result response'))
+            return
         if response.status == GoalStatus.STATUS_CANCELED:
-            return self._on_canceled()
+            session.fail(self._fail_result('action canceled'))
+            return
 
-        result: SkillResult = response.result.result
-        reason = result.message or f'action aborted, status={response.status}'
+        result = response.result.result
+        if result is None:
+            session.fail(self._fail_result('empty result message'))
+            return
         if not result.success:
-            return self._abort(reason)
-        self._on_skill_done()
+            reason = result.failed_reason or (f'action aborted, status={response.status}')
+            session.fail(self._fail_result(reason))
+            return
+
+        self.skill_manage.update_effect(self.steps[self.index].skill_name)
+        self.index += 1
+        self._start_current(session)
+
+    def build_cancel_result(self, session: GoalSession) -> ExecuteSkillSeq.Result:
+        result = ExecuteSkillSeq.Result()
+        result.success = False
+        result.failed_index = self.index
+        result.failed_skill = self._current_skill_name()
+        result.failed_reason = f'{result.failed_skill} is canceled'
+        fill_result_metadata(result, self.run_id, self.goal_id, self._current_step_id())
+        self.node.get_logger().warning(
+            f'{log_context(self.run_id, self.goal_id, self._current_step_id())} '
+            f'{result.failed_reason}'
+        )
+        return result
+
+    def _current_step_id(self) -> int:
+        if not self.steps:
+            return 0
+        return min(self.index, len(self.steps) - 1)
+
+    def _current_skill_name(self) -> str:
+        if self.index < len(self.steps):
+            return self.steps[self.index].skill_name
+        return ''
+
+    def _start_current(self, session: GoalSession) -> None:
+        if self.index >= len(self.steps):
+            session.succeed(self._succeed_result())
+            return
+
+        step = self.steps[self.index]
+        if not self.world_state.check_skill_avaiable(step.skill_name):
+            session.fail(self._fail_result(f'not support skill name {step.skill_name}'))
+            return
+
+        ok, reason = self.skill_manage.check_preconditions(step.skill_name)
+        if not ok:
+            session.fail(self._fail_result(reason))
+            return
+
+        self._publish_feedback(session)
+        self._call_skill(session, step)
+
+    def _call_skill(self, session: GoalSession, step) -> None:
+        client = self.skill_manage.action_clients[step.skill_name]
+        if not client.server_is_ready():
+            session.fail(self._fail_result('action server unavailable'))
+            return
+
+        self.node.get_logger().info(
+            f'{log_context(self.run_id, self.goal_id, self.index)} '
+            f'execute skill, name is {step.skill_name}, '
+            f'params is {step.params_json}'
+        )
+        try:
+            goal = self._build_goal(step.skill_name, step.params_json)
+        except Exception as exc:
+            session.fail(self._fail_result(f'build goal failed: {exc}'))
+            return
+        session.call_child(client, step.skill_name, goal, feedback_cb=None)
 
     def _build_goal(self, skill_name: str, skill_params: str):
         action_type = self.skill_manage.action_types[skill_name]
@@ -208,11 +145,74 @@ class ExecutorNode(Node):
             if key not in goal.get_fields_and_field_types():
                 raise ValueError(f'{skill_name}: unknown field {key}')
             setattr(goal, key, value)
-        if 'run_id' in goal.get_fields_and_field_types():
-            goal.run_id = self.run_id_
-        if 'step_id' in goal.get_fields_and_field_types():
-            goal.step_id = self.index_
+        fields = goal.get_fields_and_field_types()
+        if 'run_id' in fields:
+            goal.run_id = self.run_id
+        if 'step_id' in fields:
+            goal.step_id = self.index
         return goal
+
+    def _publish_feedback(self, session: GoalSession) -> None:
+        fb = ExecuteSkillSeq.Feedback()
+        fb.current_index = self.index
+        fb.current_skill = self._current_skill_name()
+        fb.run_id = self.run_id
+        fb.goal_id = self.goal_id
+        fb.step_id = self.index
+        session.publish_feedback(fb)
+
+    def _succeed_result(self) -> ExecuteSkillSeq.Result:
+        result = ExecuteSkillSeq.Result()
+        result.success = True
+        fill_result_metadata(
+            result, self.run_id, self.goal_id, self._current_step_id())
+        return result
+
+    def _fail_result(self, reason: str) -> ExecuteSkillSeq.Result:
+        result = ExecuteSkillSeq.Result()
+        result.success = False
+        result.failed_index = self.index
+        result.failed_skill = self._current_skill_name()
+        result.failed_reason = (
+            f'{result.failed_skill} execute failed, reason: {reason}')
+        fill_result_metadata(
+            result, self.run_id, self.goal_id, self._current_step_id())
+        self.node.get_logger().error(
+            f'{log_context(self.run_id, self.goal_id, self._current_step_id())} '
+            f'{result.failed_reason}'
+        )
+        return result
+
+
+class ExecutorNode(Node):
+
+    def __init__(self) -> None:
+        super().__init__('skill_executor')
+        self.world_state_manage = WorldStateManage(self, worldStateIsPub=True)
+        self.skill_manage = SkillManage(self, world_state=self.world_state_manage)
+
+        self.declare_parameter('run_id', '')
+
+        def workflow_factory(goal_handle, run_id, goal_id):
+            return ExecutorWorkflow(
+                self,
+                self.skill_manage,
+                self.world_state_manage,
+                goal_handle.request.steps,
+                run_id,
+                goal_id,
+            )
+
+        self.executor_srv_ = SupervisedActionServer(
+            self,
+            ExecuteSkillSeq,
+            '/execute_skill_sequence',
+            ExecuteSkillSeq.Result,
+            workflow_factory,
+        )
+        self.heartbeat_ = HeartbeatPublisher(
+            self, self.executor_srv_, 'skill_executor',
+        )
 
 
 def main():
@@ -220,6 +220,11 @@ def main():
     node = ExecutorNode()
     try:
         rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    except Exception as e:
+        print(f'Error: {e}')
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()

@@ -71,6 +71,9 @@ jobs:
             test/test_skill_manage.py \
             test/test_planner_validation.py \
             test/test_executor_state.py \
+            test/test_action_session.py \
+            test/test_watchdog_logic.py \
+            test/test_planner_async.py \
             test/test_llm_replay.py \
             test/test_llm_metadata.py \
             test/test_run_metadata.py

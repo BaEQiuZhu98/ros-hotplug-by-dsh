@@ -40,6 +40,10 @@ def generate_launch_description():
         'run_planner',
         default_value='True',
     )
+    declare_run_watchdog_cmd = DeclareLaunchArgument(
+        'run_watchdog',
+        default_value='True',
+    )
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
         'use_sim_time',
@@ -178,6 +182,7 @@ def generate_launch_description():
             'debug_enable': LaunchConfiguration('debug_enable'),
             'skill_internal_prefix': LaunchConfiguration('skill_internal_prefix'),
             'run_planner': LaunchConfiguration('run_planner'),
+            'run_watchdog': LaunchConfiguration('run_watchdog'),
             'run_id': LaunchConfiguration('run_id'),
         }.items(),
     )
@@ -188,6 +193,7 @@ def generate_launch_description():
             declare_skill_internal_prefix_cmd,
             declare_run_id_cmd,
             declare_run_planner_cmd,
+            declare_run_watchdog_cmd,
             declare_use_sim_time_cmd,
             LogInfo(msg=f'configured runtime bridge topics: {runtime_topics}'),
             node_robot_state_publisher,

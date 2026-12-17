@@ -11,6 +11,7 @@ find_package(rclcpp REQUIRED)
 find_package(rclpy REQUIRED)
 find_package(rclcpp_action REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
+find_package(std_msgs REQUIRED)
 
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
@@ -53,13 +54,16 @@ set(msg_files
   "msg/SkillSet.msg"
   "msg/SkillStep.msg"
   "msg/WorldState.msg"
+  "msg/ExecutionHeartbeat.msg"
+  "msg/WatchdogStatus.msg"
+  "msg/SafetyStopRequest.msg"
 )
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   ${action_files}
   ${srv_files}
   ${msg_files}
-  DEPENDENCIES action_msgs builtin_interfaces
+  DEPENDENCIES action_msgs builtin_interfaces std_msgs
 )
 
 ament_package()

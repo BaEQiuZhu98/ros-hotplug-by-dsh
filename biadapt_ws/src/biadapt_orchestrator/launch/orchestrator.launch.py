@@ -15,6 +15,9 @@ def generate_launch_description():
     declare_run_id_cmd = DeclareLaunchArgument(
         'run_id', default_value='',
     )
+    declare_run_watchdog_cmd = DeclareLaunchArgument(
+        'run_watchdog', default_value='True',
+    )
 
     executor_node = Node(
         package='biadapt_orchestrator',
@@ -52,12 +55,22 @@ def generate_launch_description():
         ],
     )
 
+    watchdog_node = Node(
+        condition=IfCondition(LaunchConfiguration('run_watchdog')),
+        package='biadapt_orchestrator',
+        executable='watchdog',
+        output='screen',
+        parameters=[{'use_sim_time': LaunchConfiguration('use_sim_time')}],
+    )
+
     return LaunchDescription([
         declare_use_sim_time_cmd,
         declare_skill_internal_prefix_cmd,
         declare_run_id_cmd,
         declare_run_planner_cmd,
+        declare_run_watchdog_cmd,
         executor_node,
         registry_node,
         planner_node,
+        watchdog_node,
     ])

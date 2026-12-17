@@ -482,6 +482,7 @@ def main() -> int:
         f'run_gazebo:={gazebo}', 'run_moveit:=true', 'run_move_group:=true',
         'run_orchestrator:=true', 'run_planner:=false', 'run_nav2:=false',
         'run_slam:=false', 'run_rviz:=false', 'use_sim_time:=true',
+        f'run_watchdog:={gazebo}',
         f'skill_internal_prefix:={prefix}', f'run_id:={run_id}',
     ]
     launch_log = (run_dir / 'logs' / 'launch.log').open('w')

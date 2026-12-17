@@ -1,0 +1,11 @@
+std_msgs/Header header
+string node_name
+string run_id
+string goal_id
+int32 step_id
+string step_token
+string state
+string phase
+string current_skill
+float64 requested_duration_s
+bool active
